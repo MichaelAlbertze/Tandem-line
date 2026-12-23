@@ -209,7 +209,7 @@ const TURBOS={
   p64:{name:'Precision 6466',note:'Big. Lazy down low, huge top end.',from:4300,full:6400,spool:1.05,peak:1.6,fade:0,mid:0}};
 const TYRES={hard:{name:'Hard',note:'Slides easily, less grip',muF:0.93,muR:0.88,B:0.9},medium:{name:'Medium',note:'Balanced',muF:1,muR:1,B:1},soft:{name:'Soft',note:'Lots of grip, harder to break loose',muF:1.08,muR:1.1,B:1.1}};
 function boostLevel(rpm,T){const x=clamp((rpm-T.from)/(T.full-T.from),0,1),sm=x*x*(3-2*x);const top=1-T.fade*clamp((rpm-T.full)/(ENGINE.limiter-T.full),0,1);return sm*top+T.mid*Math.exp(-Math.pow((rpm-5000)/1000,2))*sm}
-let ARC_DIR=1,ARC_K=6,ARC_V=2.8;
+let ARC_DIR=1,ARC_K=6,ARC_V=4,ARC_B=0.38;
 const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55,springF:1,springR:1,damperF:1,damperR:1,heightF:0,heightR:0,camberF:-4,camberR:-1};
 const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',handling:'arcade',turbo:'gtx',tyre:'medium',layout:{},tune:Object.assign({},TUNE_DEF)};
 function loadSave(d){try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){} if(d&&d.save)Object.assign(save,d.save);save.tune=Object.assign({},TUNE_DEF,save.tune||{});if(!save.layout||typeof save.layout!=='object')save.layout={}}
@@ -687,10 +687,12 @@ function stepCar(c,dt){
   const beta=Math.atan2(c.vy,Math.abs(c.vx)+0.5);
   const slide=clamp(Math.abs(beta)/0.25,0,1);
   const lock=clamp(lerp(1,0.42,clamp((speed-12)/34,0,1))+slide,0,1);
-  const sIn=input.steer*lock;
-  const ARC=save.handling!=='sim';const caster=save.tune.help*(ARC?1.25:1);
+  const ARC=save.handling!=='sim';
+  // in Arcade a held slide gets a built-in bit of steering into it, so a centred wheel or phone holds a mid angle
+  const stIn=clamp(input.steer+(ARC&&c.dSide?-c.dSide*ARC_DIR*ARC_B:0),-1,1);const sIn=stIn*lock;
+  const caster=save.tune.help*(ARC?1.1:1);
   const lockR=save.tune.lock*Math.PI/180;P.maxSteer=lockR;
-  let target=sIn*P.maxSteer+(1-Math.abs(input.steer)*0.9)*caster*clamp(betaF,-P.maxSteer,P.maxSteer)*(speed>2.5?1:0);
+  let target=sIn*P.maxSteer+(1-Math.abs(stIn)*0.9)*caster*clamp(betaF,-P.maxSteer,P.maxSteer)*(speed>2.5?1:0);
   target=clamp(target,-P.maxSteer,P.maxSteer);
   c.steer+=clamp(target-c.steer,-5.5*dt,5.5*dt);
   // loads
@@ -749,12 +751,16 @@ function stepCar(c,dt){
   c.vy+=(ay-c.r*c.vx)*dt;
   c.r+=(P.a*FyF-P.b*FyR)/P.Iz*dt;
   if(save.assist&&speed>4){const b=Math.atan2(c.vy,Math.abs(c.vx));if(Math.abs(b)>0.75)c.r+=sgn(b)*(Math.abs(b)-0.75)*16*dt;if(sgn(c.r)===-sgn(b)&&Math.abs(b)>0.35)c.r*=1-dt*0.8}
-  // Arcade handling: holds the drift angle for you. Steering into the slide asks for more angle, out of it for less.
+  // Arcade handling: once a slide is established it stays on that side and holds its angle until you
+  // steer out of it or lift. Steering into the slide asks for more angle, out of it for less.
   if(ARC&&speed>5){const b=Math.atan2(c.vy,Math.abs(c.vx)),ab=Math.abs(b);
-    if(ab>0.07&&gas>0.2){const into=clamp(-input.steer*sgn(b)*ARC_DIR,-1,1);const bt=clamp(0.5+0.38*into,0.15,0.92);
-      const wgt=clamp((ab-0.07)/0.1,0,1);c.r+=sgn(b)*(ab-bt)*ARC_K*dt*wgt;
-      {const vt=speed*Math.sin(bt)*sgn(b);c.vy+=(vt-c.vy)*Math.min(1,ARC_V*dt)*wgt;const v2=Math.hypot(c.vx,c.vy)||1;c.vx*=speed/v2;c.vy*=speed/v2}
+    if(!c.dSide){c.cool=Math.max(0,(c.cool||0)-dt);if(ab>0.24&&gas>0.3&&c.cool<=0){c.dT=(c.dT||0)+dt;if(c.dT>0.2){c.dSide=sgn(b);c.exitT=0}}else c.dT=0}
+    else{const out=clamp(input.steer*c.dSide*ARC_DIR,-1,1);c.exitT=(gas<0.25||out>0.8||b*c.dSide<0.1)?(c.exitT||0)+dt:0;if(c.exitT>0.35||speed<6){c.dSide=0;c.dT=0;c.cool=0.6}}
+    if(c.dSide){const sd=c.dSide,into=clamp(-input.steer*sd*ARC_DIR,-1,1),bt=clamp(0.5+0.35*into,0.2,0.9),bs=b*sd;
+      c.r+=sd*(bs-bt)*ARC_K*dt;
+      const vt=speed*Math.sin(bt)*sd;c.vy+=(vt-c.vy)*Math.min(1,ARC_V*dt);const v2=Math.hypot(c.vx,c.vy)||1;c.vx*=speed/v2;c.vy*=speed/v2;
       if(speed<32){const k=1.6*gas*dt;c.vx+=k*c.vx/speed;c.vy+=k*c.vy/speed}}
+    else if(ab<0.25){const calm=Math.min(1,3*dt)*Math.max(0,1-Math.abs(input.steer)*1.6)*(input.hand?0:1);c.r*=1-calm;c.vy*=1-calm*0.7}
     if(ab>0.95)c.r+=sgn(b)*(ab-0.95)*22*dt}
   if(speed<1.2&&gas<0.05){const k=Math.max(0,1-dt*5);c.vx*=k;c.vy*=k;c.r*=k}
   {const dmp=(save.tune.damperF+save.tune.damperR)/2;c.ax+=(ax-c.ax)*Math.min(1,dt*8*dmp);c.ay+=(ay-c.ay)*Math.min(1,dt*8*dmp)}
@@ -1385,7 +1391,7 @@ function makeIcon(){return;try{const c=document.createElement('canvas');c.width=
 function start(d){
   loadSave(d);syncMenu();buildPlayer();newRun();applyGfx();ensureTruckModel();
   if(save.track&&save.track!=='compound')useTrack(save.track).then(ok=>{if(!ok)save.track='compound';syncMenu();newRun()});makeIcon();showMenu(true);
-  window.__AUD=AUD;window.__drift={save,setArc:(d,k,v)=>{ARC_DIR=d;ARC_K=k;if(v)ARC_V=v},TGLB,get playerCar(){return playerCar},lineCheck:()=>{let on=0,l=0;for(let i=0;i<N;i++){const h=heightAt(PX[i],PZ[i]);if(h&&h.road)on++;const h2=heightAt(LX[i],LZ[i]);if(h2&&h2.road)l++}return{N,LEN:Math.round(LEN),centreOnRoad:on/N,aiOnRoad:l/N}},useTrack,TRK,heightAt,car,lead,S,input,BOT,P,stepCar,gearLogic,newCar,start:()=>{$('go').onclick()},LEN,N,fps:()=>fps,KS,locate,newRun};
+  window.__AUD=AUD;window.__drift={save,setArc:(d,k,v,bb)=>{ARC_DIR=d;ARC_K=k;if(v)ARC_V=v;if(bb!==undefined)ARC_B=bb},TGLB,get playerCar(){return playerCar},lineCheck:()=>{let on=0,l=0;for(let i=0;i<N;i++){const h=heightAt(PX[i],PZ[i]);if(h&&h.road)on++;const h2=heightAt(LX[i],LZ[i]);if(h2&&h2.road)l++}return{N,LEN:Math.round(LEN),centreOnRoad:on/N,aiOnRoad:l/N}},useTrack,TRK,heightAt,car,lead,S,input,BOT,P,stepCar,gearLogic,newCar,start:()=>{$('go').onclick()},LEN,N,fps:()=>fps,KS,locate,newRun};
   requestAnimationFrame(t=>{last=t;frame(t)});
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{});
