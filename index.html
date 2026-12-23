@@ -69,6 +69,9 @@ body.wheel #clt{bottom:calc(14px + max(150px,min(44vh,32vw)) + 10px)}
 #clt{left:max(14px,env(safe-area-inset-left));bottom:calc(18px + max(30vh,110px) + 12px);width:17vw;min-width:96px;height:18vh;min-height:64px;display:none}
 body.clutch #clt{display:grid}body.tilt #clt{bottom:18px;height:30vh;min-height:110px}
 #center2{display:none}body.tilt #center2{display:grid}
+#lay{position:fixed;left:0;right:0;top:0;z-index:4;display:none;pointer-events:auto;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:rgba(20,16,31,.88);color:#fff;font:500 14px "Chakra Petch",sans-serif}
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.lsz{display:flex;align-items:center;gap:8px}.lsz input{width:min(30vw,220px);accent-color:#ff3d7f;height:28px}
+body.edit #lay{display:block}body.edit .hud{visibility:hidden}body.edit .ctl{border-style:dashed}body.edit .ctl.sel{border:3px solid #ff3d7f}
 details.tune{font-size:14px}details.tune summary{cursor:pointer;font-weight:700;padding:6px 0;font-size:15px}
 .sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;align-items:center;gap:8px;margin:6px 0}
 .sl input{width:100%;accent-color:#ff3d7f;height:28px}.sl b{text-align:right;font-weight:500}
@@ -138,6 +141,10 @@ h1 i{font-style:normal;color:var(--hot)}
   <div class="ctl" id="dn">&minus;</div>
 </div>
 
+<div id="lay"><div class="lbar"><b>Drag a button to move it.</b><span id="laySel">Tap a button to pick it.</span>
+  <label class="lsz">Size <input type="range" id="laySize" min="0.6" max="1.8" step="0.05" value="1"></label>
+  <button class="mini" id="layReset">Reset layout</button><button class="mini" id="layDone" style="background:#ff3d7f">Done</button></div></div>
+
 <div id="menu">
   <div class="card">
     <div>
@@ -165,6 +172,7 @@ h1 i{font-style:normal;color:var(--hot)}
         <div class="row"><button class="mini" id="flip">Flip tilt direction</button><button class="mini" id="tdef">Reset tuning</button></div>
       </details>
       <button class="tg" id="tEnTilt" style="display:none">Tap to enable tilt</button>
+      <div class="row"><span>Button layout</span><button class="tg" id="tLay">Move and resize</button></div>
       <button id="go">Drive</button>
       <div class="best" id="bestTxt"></div>
       <div class="credit">Coupé model by <a href="https://sketchfab.com/autoNgraphic" target="_blank" rel="noopener">autoNgraphic</a> (<a href="https://sketchfab.com/3d-models/nissan-s15-drift-free-18348c1698f74d9db1497a791bd21a2f" target="_blank" rel="noopener">source</a>), <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Reduced for phones, badges removed.</div>
@@ -189,9 +197,9 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 
 /* ---------------- saved settings ---------------- */
 const KEY='tandemline.v1';
-const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55};
-const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',tune:Object.assign({},TUNE_DEF)};
-function loadSave(d){try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){} if(d&&d.save)Object.assign(save,d.save);save.tune=Object.assign({},TUNE_DEF,save.tune||{})}
+const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55};
+const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',layout:{},tune:Object.assign({},TUNE_DEF)};
+function loadSave(d){try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){} if(d&&d.save)Object.assign(save,d.save);save.tune=Object.assign({},TUNE_DEF,save.tune||{});if(!save.layout||typeof save.layout!=='object')save.layout={}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({save}));
 
@@ -963,8 +971,8 @@ function hitCtl(x,y){let best=null;for(const id of ctlIds){const r=rects[id];if(
 function applyPointers(){
   const on={};let steer=0;
   for(const [,p] of pointers){if(!p.id)continue;on[p.id]=true;
-    if(p.id==='whl'){steer+=clamp(-(p.x-p.x0)/(Math.min(innerWidth,1000)*0.15),-1,1)}
-    if(p.id==='stL'||p.id==='stR'){const a=rects.stL,b=rects.stR;const cx=(a.right+b.left)/2;const half=(b.right-a.left)/2;steer+=clamp(-(p.x-cx)/(half*0.42),-1,1)}}
+    if(p.id==='whl'){steer+=clamp(-(p.x-p.x0)*save.tune.steerSens/(Math.min(innerWidth,1000)*0.15),-1,1)}
+    if(p.id==='stL'||p.id==='stR'){const a=rects.stL,b=rects.stR;const cx=(a.right+b.left)/2;const half=(b.right-a.left)/2;steer+=clamp(-(p.x-cx)*save.tune.steerSens/(half*0.42),-1,1)}}
   for(const id of ctlIds)$(id).classList.toggle('on',!!on[id]);
   touch.steer=clamp(steer,-1,1);touch.gas=on.gas?1:0;touch.brake=on.brk?1:0;touch.hand=!!on.hb;touch.clutch=!!on.clt;
   if(on.up&&!touch.upHeld){input.up=true}touch.upHeld=!!on.up;
@@ -985,7 +993,26 @@ function enableTilt(){
     else if(typeof DeviceOrientationEvent!=='undefined')listen();else fail('Tilt is blocked inside the Claude page.');
   }catch(e){fail('Tilt is blocked inside the Claude page.')}
 }
+const LAY={on:false,sel:null,drag:null};const LAYN={whl:'Steering wheel',stL:'Left',stR:'Right',gas:'Gas',brk:'Brake',hb:'E-brake',up:'Gear up',dn:'Gear down',clt:'Clutch'};
+function applyLayout(){
+  for(const id of ctlIds){const st=$(id).style;st.left=st.top=st.right=st.bottom=st.width=st.height=st.minWidth=st.minHeight=''}
+  const L=save.layout||{};const W=innerWidth,H=innerHeight,box=[];
+  for(const id of ctlIds){const v=L[id];if(!v)continue;const r=$(id).getBoundingClientRect();if(!r.width)continue;box.push([id,r.width*v.s,r.height*v.s,v])}
+  for(const [id,w,h,v] of box){const x=clamp(v.x*W-w/2,0,Math.max(0,W-w)),y=clamp(v.y*H-h/2,0,Math.max(0,H-h));Object.assign($(id).style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto',width:w+'px',height:h+'px',minWidth:'0',minHeight:'0'})}
+  cacheRects()}
+function markSel(){for(const id of ctlIds)$(id).classList.toggle('sel',id===LAY.sel);$('laySel').textContent=LAY.sel?LAYN[LAY.sel]+' picked. Use Size to resize it.':'Tap a button to pick it.';$('laySize').disabled=!LAY.sel}
+function editLayout(on){LAY.on=on;LAY.sel=null;LAY.drag=null;pointers.clear();applyPointers();document.body.classList.toggle('edit',on);$('menu').classList.toggle('off',on);if(on){paused=true;if(AUD.ctx)AUD.setOn(false)}markSel();applyLayout()}
+addEventListener('resize',()=>setTimeout(applyLayout,60));
 const pad=$('pad');
+pad.addEventListener('pointerdown',e=>{if(!LAY.on)return;e.preventDefault();e.stopImmediatePropagation();cacheRects();const id=hitCtl(e.clientX,e.clientY);
+  if(id){const r=rects[id];const v=save.layout[id]||(save.layout[id]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1});LAY.sel=id;LAY.drag={pid:e.pointerId,id,dx:e.clientX-v.x*innerWidth,dy:e.clientY-v.y*innerHeight};$('laySize').value=v.s;try{pad.setPointerCapture(e.pointerId)}catch(_){}}
+  else LAY.sel=null;markSel()});
+pad.addEventListener('pointermove',e=>{if(!LAY.on)return;e.stopImmediatePropagation();const d=LAY.drag;if(!d||d.pid!==e.pointerId)return;const v=save.layout[d.id];v.x=clamp((e.clientX-d.dx)/innerWidth,0,1);v.y=clamp((e.clientY-d.dy)/innerHeight,0,1);applyLayout()});
+for(const ev of['pointerup','pointercancel'])pad.addEventListener(ev,e=>{if(!LAY.on)return;e.stopImmediatePropagation();if(LAY.drag&&LAY.drag.pid===e.pointerId){LAY.drag=null;store()}});
+$('laySize').oninput=e=>{if(!LAY.sel)return;save.layout[LAY.sel].s=+e.target.value;applyLayout();store()};
+$('layReset').onclick=()=>{save.layout={};LAY.sel=null;markSel();applyLayout();store()};
+$('layDone').onclick=()=>{store();editLayout(false);showMenu(true)};
+$('tLay').onclick=()=>editLayout(true);
 pad.addEventListener('pointerdown',e=>{e.preventDefault();cacheRects();const id=hitCtl(e.clientX,e.clientY);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,id,lock:id==='whl'});try{pad.setPointerCapture(e.pointerId)}catch(_){}applyPointers();AUD.init()});
 pad.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(!p.lock)p.id=hitCtl(p.x,p.y);applyPointers()});
 const lift=e=>{pointers.delete(e.pointerId);applyPointers()};
@@ -1000,7 +1027,7 @@ function readInput(dt){
   const kl=keys.ArrowLeft||keys.KeyA,kr=keys.ArrowRight||keys.KeyD;
   const kt=(kl?1:0)-(kr?1:0);kSteer+=clamp(kt-kSteer,-6*dt,6*dt);
   const ks=kt===0&&Math.abs(kSteer)<0.05?0:kSteer;
-  let ts=0;if(TILT.on){let v=wrapA((TILT.raw-TILT.center)*Math.PI/180)*180/Math.PI;ts=clamp(v/save.tune.tiltSens,-1,1)*(save.tune.flip?-1:1);if(Math.abs(ts)<0.04)ts=0}
+  let ts=0;if(TILT.on){let v=wrapA((TILT.raw-TILT.center)*Math.PI/180)*180/Math.PI;ts=clamp(v*save.tune.steerSens/save.tune.tiltSens,-1,1)*(save.tune.flip?-1:1);if(Math.abs(ts)<0.04)ts=0}
   input.steer=clamp(touch.steer+ks+ts,-1,1);
   if(save.steer==='wheel'){const a=-touch.steer*140;if(Math.abs(a-(readInput.a||0))>0.5){readInput.a=a;$('whlsvg').style.transform='rotate('+a.toFixed(1)+'deg)'}}
   input.gas=Math.max(touch.gas,(keys.ArrowUp||keys.KeyW)?1:0);
@@ -1032,7 +1059,8 @@ function syncMenu(){
   save.tilt=save.steer==='tilt';$('tTilt').textContent={wheel:'Drag wheel',tilt:'Tilt',buttons:'Buttons'}[save.steer]||'Drag wheel';$('tTilt').classList.toggle('on',true);
   document.body.classList.toggle('wheel',save.steer==='wheel');
   if($('tEnTilt'))$('tEnTilt').style.display=save.steer==='tilt'?'block':'none';
-  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
+  if(typeof applyLayout==='function')applyLayout();
+  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['steerSens','Steering sensitivity',0.4,2.5,0.05,v=>Math.round(v*100)+'%'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
   $('sliders').innerHTML=SL.map(([k,l,a,b,st,f])=>`<label class="sl"><span>${l}</span><input type="range" id="tu_${k}" min="${a}" max="${b}" step="${st}" value="${T[k]}"><b id="tv_${k}">${f(+T[k])}</b></label>`).join('');
   SL.forEach(([k,,,,,f])=>{$('tu_'+k).oninput=e=>{T[k]=+e.target.value;$('tv_'+k).textContent=f(T[k]);store()}});
   $('flip').textContent=T.flip?'Tilt flipped':'Flip tilt direction';
