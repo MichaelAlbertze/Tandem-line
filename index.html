@@ -163,6 +163,8 @@ h1 i{font-style:normal;color:var(--hot)}
       <div class="row"><span>Mode</span><button class="tg on" id="tMode">Drift</button></div>
       <div class="row"><span>Track</span><button class="tg on" id="tTrack">Compound</button></div>
       <div class="row"><span>Steering</span><button class="tg" id="tTilt">Tilt</button></div>
+      <div class="row"><span>Engine</span><button class="tg on" id="tEngT">Beams 2.0 (I4)</button></div>
+      <div class="row"><span>ECU</span><button class="tg on" id="tEcu">Link G4X</button></div>
       <div class="row"><span>Turbo</span><button class="tg on" id="tTurbo">GTX3076R</button></div>
       <div class="dyno"><canvas id="dyno" width="560" height="250"></canvas><div class="dnote" id="dnote"></div></div>
       <div class="row"><span>Fuel map</span><button class="tg on" id="tFuel">Pump gas</button></div>
@@ -170,7 +172,9 @@ h1 i{font-style:normal;color:var(--hot)}
       <div class="row"><span>Handling</span><button class="tg on" id="tHand">Arcade</button></div>
       <div class="row"><span>Steering help</span><button class="tg" id="tAssist">On</button></div>
       <div class="row"><span>Clutch button</span><button class="tg" id="tClt">Off</button></div>
-      <div class="row"><span>Gearbox</span><button class="tg" id="tBox">Auto</button></div>
+      <div class="row"><span>Gearbox</span><button class="tg on" id="tGbx">Nismo 6-speed</button></div>
+      <div class="row"><span>Shifting</span><button class="tg" id="tBox">Auto</button></div>
+      <div class="row"><span>Launch control</span><button class="tg" id="tLaunch">Off</button></div>
       <div class="row"><span>Graphics</span><button class="tg" id="tGfx">High</button></div>
       <div class="row"><span>Engine sound</span><button class="tg on" id="tEng">Your car</button></div>
       <div class="row"><span>Sound</span><button class="tg" id="tSnd">On</button></div>
@@ -204,19 +208,43 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 
 /* ---------------- saved settings ---------------- */
 const KEY='tandemline.v1';
+const TURBOS6={
+  n1:{name:'N1 twins',note:'Stock-style twins. Quick and crisp, fades past 6,500.',from:2600,full:4000,spool:2.4,peak:1.0,fade:0.35,mid:0},
+  gt28t:{name:'Twin GT2860R-5',note:'Beefy mid range. Hits hard from 4,000.',from:2900,full:4300,spool:2.0,peak:1.15,fade:0.25,mid:0.3},
+  g35:{name:'Garrett G35-900',note:'Single all-rounder. Strong mid and top.',from:3400,full:5200,spool:1.5,peak:1.3,fade:0.05,mid:0},
+  p76:{name:'Precision 7675',note:'Huge single. Lazy down low, wild top end.',from:4500,full:6500,spool:0.95,peak:1.7,fade:0,mid:0}};
 const TURBOS={
   gt28:{name:'Garrett GT2860RS',note:'Small. Spools early, runs out of breath up top.',from:2500,full:3900,spool:2.6,peak:1.0,fade:0.38,mid:0},
   efr:{name:'BorgWarner EFR 7163',note:'Beefy mid range. Big shove from 4,000 to 6,000.',from:2800,full:4200,spool:2.1,peak:1.12,fade:0.3,mid:0.32},
   gtx:{name:'Garrett GTX3076R',note:'All-rounder. Strong mid and top.',from:3300,full:5100,spool:1.6,peak:1.22,fade:0.06,mid:0},
   p64:{name:'Precision 6466',note:'Big. Lazy down low, huge top end.',from:4300,full:6400,spool:1.05,peak:1.6,fade:0,mid:0}};
+const ENGINES={
+  beams:{name:'Beams 2.0 turbo',short:'Beams 2.0 (I4)',cyl:4,idle:1000,limiter:8300,tq:[[0,120],[1000,150],[2500,210],[3500,300],[4500,390],[6000,410],[7500,370],[8300,330],[9000,250]],six:false},
+  sr20:{name:'SR20DET',short:'SR20DET (I4)',cyl:4,idle:900,limiter:7800,tq:[[0,110],[1000,140],[2500,205],[3500,285],[4500,350],[5500,362],[7000,322],[7800,292],[9000,200]],six:false},
+  rb26:{name:'RB26DETT',short:'RB26DETT (I6)',cyl:6,idle:950,limiter:8000,tq:[[0,150],[1000,190],[2500,270],[3500,360],[4500,450],[5500,480],[7000,442],[8000,402],[9000,300]],six:true}};
+const ECUS={stock:{name:'Stock ECU',boostMax:0.8,lim:-300,launch:false,e85:false,pw:1,note:'Boost held to 0.8 bar, no launch control, no E85'},
+  link:{name:'Link G4X',boostMax:2,lim:0,launch:true,e85:true,pw:1,note:'Full boost, launch control, E85'},
+  haltech:{name:'Haltech Elite 2500',boostMax:2,lim:0,launch:true,e85:true,pw:1,note:'Full boost, launch control, E85'},
+  motec:{name:'MoTeC M150',boostMax:2,lim:100,launch:true,e85:true,pw:1.02,note:'Full boost, launch control, E85, a touch more power'},
+  aem:{name:'AEM Infinity',boostMax:2,lim:0,launch:true,e85:true,pw:1,note:'Full boost, launch control, E85'}};
+const GEARBOXES={stock5:{name:'Stock 5-speed',g:[3.32,1.9,1.31,1.0,0.76],t:0.28},nismo6:{name:'Nismo 6-speed',g:[3.3,2.3,1.68,1.3,1.03,0.86],t:0.17},
+  getrag6:{name:'Getrag V160 6-speed',g:[3.83,2.36,1.69,1.31,1.0,0.79],t:0.18},seq6:{name:'Sequential dog box',g:[2.9,2.1,1.65,1.35,1.12,0.95],t:0.06},
+  zf8:{name:'ZF 8HP',g:[4.71,3.14,2.11,1.67,1.29,1.0,0.84,0.67],t:0.09}};
+const ENG=()=>ENGINES[save.engineType]||ENGINES.beams,ECU=()=>ECUS[save.ecu]||ECUS.link,GB=()=>GEARBOXES[save.gearbox]||GEARBOXES.nismo6;
+const turboSet=()=>ENG().six?TURBOS6:TURBOS;
+const curTurbo=()=>{const S=turboSet();return S[save.turbo]||S[Object.keys(S)[2]]};
+const effBoost=()=>Math.min(save.tune.boost,ECU().boostMax);
+const fuelName=()=>ECU().e85?save.fuel:'pump';
+function applyDrive(){const E=ENG(),C=ECU();if(!turboSet()[save.turbo])save.turbo=Object.keys(turboSet())[2];
+  ENGINE.cyl=E.cyl;ENGINE.idle=E.idle;ENGINE.limiter=E.limiter+C.lim;ENGINE.torque=E.tq;TQ=E.tq;P.limiter=ENGINE.limiter;P.idle=E.idle;P.gears=GB().g.slice()}
 const TYRES={hard:{name:'Hard',note:'Slides easily, less grip',muF:0.93,muR:0.88,B:0.9},medium:{name:'Medium',note:'Balanced',muF:1,muR:1,B:1},soft:{name:'Soft',note:'Lots of grip, harder to break loose',muF:1.08,muR:1.1,B:1.1}};
 const FUEL={pump:{name:'Pump gas',k:0},e85:{name:'E85',k:0.15}};
-function fuelK(b){return 1+(FUEL[save.fuel]||FUEL.pump).k*b}
-function engNm(r,T,fuel){const b=boostLevel(r,T);return torque(r)*(0.5+0.5*b*T.peak*save.tune.boost/1.2)*(1+(FUEL[fuel||save.fuel]||FUEL.pump).k*b)}
-function boostLevel(rpm,T){const x=clamp((rpm-T.from)/(T.full-T.from),0,1),sm=x*x*(3-2*x);const top=1-T.fade*clamp((rpm-T.full)/(ENGINE.limiter-T.full),0,1);return sm*top+T.mid*Math.exp(-Math.pow((rpm-5000)/1000,2))*sm}
+function fuelK(b){return (1+(FUEL[fuelName()]||FUEL.pump).k*b)*ECU().pw}
+function engNm(r,T,fuel){const b=boostLevel(r,T);return torque(r)*(0.5+0.5*b*T.peak*effBoost()/1.2)*(1+(FUEL[fuel||fuelName()]||FUEL.pump).k*b)*ECU().pw}
+function boostLevel(rpm,T){const x=clamp((rpm-T.from)/(T.full-T.from),0,1),sm=x*x*(3-2*x);const top=1-T.fade*clamp((rpm-T.full)/(P.limiter-T.full),0,1);return sm*top+T.mid*Math.exp(-Math.pow((rpm-5000)/1000,2))*sm}
 let ARC_DIR=1,ARC_K=6,ARC_V=4,ARC_B=0.38,ARC_KICK=2.2;
-const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55,springF:1,springR:1,damperF:1,damperR:1,heightF:0,heightR:0,camberF:-4,camberR:-1,tc:2,esc:1};
-const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',handling:'arcade',turbo:'gtx',tyre:'medium',fuel:'pump',mode:'drift',layout:{},tune:Object.assign({},TUNE_DEF)};
+const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55,springF:1,springR:1,damperF:1,damperR:1,heightF:0,heightR:0,camberF:-4,camberR:-1,tc:2,esc:1,launchRpm:4500};
+const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',handling:'arcade',turbo:'gtx',tyre:'medium',fuel:'pump',mode:'drift',engineType:'beams',ecu:'link',gearbox:'nismo6',launch:false,layout:{},tune:Object.assign({},TUNE_DEF)};
 function loadSave(d){try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){} if(d&&d.save)Object.assign(save,d.save);save.tune=Object.assign({},TUNE_DEF,save.tune||{});if(!save.layout||typeof save.layout!=='object')save.layout={}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({save}));
@@ -673,7 +701,7 @@ const leadCar=makeCar('#ff7a1a','#14101f');scene.add(leadCar.root);
 const ENGINE={cyl:4,idle:1000,limiter:8300,turboFrom:3000,turboFull:5200,torque:[[0,120],[1000,150],[2500,210],[3500,300],[4500,390],[6000,410],[7500,370],[8300,330],[9000,250]]};
 const P={m:1150,Iz:1720,a:1.3,b:1.55,h:0.48,R:0.31,muF:1.18,muR:1.09,B:10,C:1.45,
   gears:[3.3,2.3,1.68,1.3,1.03,0.86],rev:3.4,fd:4.3,idle:ENGINE.idle,limiter:ENGINE.limiter,maxSteer:0.66,Ie:0.17,Iw:2.4,eff:0.86};
-const TQ=ENGINE.torque;
+let TQ=ENGINE.torque;
 const torque=rpm=>{for(let i=1;i<TQ.length;i++)if(rpm<=TQ[i][0]){const a=TQ[i-1],b=TQ[i];return a[1]+(b[1]-a[1])*(rpm-a[0])/(b[0]-a[0])}return 260};
 const MF=(s,B)=>Math.sin(P.C*Math.atan((B||P.B)*s));
 const psiMu=p=>1+(32-p)*0.006, psiB=p=>P.B*(1+(p-32)*0.015);
@@ -706,12 +734,14 @@ function stepCar(c,dt){
   const hC=P.h+(save.tune.heightF+save.tune.heightR)*0.005;const FzF=clamp(m*g*P.b/L-m*c.ax*hC/L,0.2*m*g,m*g),FzR=clamp(m*g*P.a/L+m*c.ax*hC/L,0.2*m*g,m*g);
   // drivetrain
   const ratio=ratioOf(c.gear);
-  const clutch=input.hand||input.clutch||c.shiftT>0;
-  const TB=TURBOS[save.turbo]||TURBOS.gtx;const boostT=gas*boostLevel(c.rpm,TB);
+  const lc=save.launch&&ECU().launch&&speed<2&&gas>0.6&&c.gear===1&&(input.brake>0.3||input.hand);
+  const clutch=input.hand||input.clutch||c.shiftT>0||lc;c.twoStep=Math.max(0,(c.twoStep||0)-dt);
+  const TB=curTurbo();const boostT=gas*boostLevel(c.rpm,TB);
   c.boost+=clamp(boostT-c.boost,-4*dt,TB.spool*dt);
   let Td=0,thr=gas;
   if(clutch){
     if(c.shiftT>0){const tr=Math.abs(c.w*ratioOf(c.next)*60/TAU);c.rpm+=(Math.max(tr,P.idle)-c.rpm)*Math.min(1,dt*22);thr=0}
+    else if(lc){const L=save.tune.launchRpm;c.rpm+=(L+250-c.rpm)*Math.min(1,dt*9);if(c.rpm>L){c.rpm=L-320;c.cut=0.04;c.twoStep=0.25}c.boost+=clamp(0.55-c.boost,-2*dt,1.2*dt)}
     else{const tgt=P.idle+gas*(P.limiter+150-P.idle);c.rpm+=(tgt-c.rpm)*Math.min(1,dt*(gas>0?7:3.5));if(c.rpm>P.limiter){c.rpm=P.limiter-250;c.cut=0.05}}
     c.wasClutch=!(c.shiftT>0)||c.wasClutch;
   }else{
@@ -720,13 +750,14 @@ function stepCar(c,dt){
     const slipMin=P.idle+gas*2300;
     if(rpmE<slipMin)rpmE=lerp(slipMin,rpmE,0);
     if(rpmE>P.limiter){c.cut=0.085;c.hitLim=true}
+    if(save.launch&&ECU().launch&&c.gear===1&&speed<7&&gas>0.6&&rpmE>save.tune.launchRpm+600){c.cut=0.03;c.twoStep=0.2}
     if(c.cut>0){c.cut-=dt;thr=0}
     // touge driver aids: traction control trims throttle on rear wheelspin, stability control on big slip angles
     if(save.mode==='touge'&&speed>2){const tc=save.tune.tc|0,sc=save.tune.esc|0;
       if(tc){const lim=[0,0.22,0.13,0.07][tc],sl=(c.w*P.R-c.vx)/Math.max(Math.abs(c.vx),3);if(sl>lim){thr*=clamp(1-(sl-lim)*[0,3,5,8][tc],0.08,1);c.tcOn=0.15}}
       if(sc){const th=[0,0.2,0.13,0.08][sc],bb=Math.abs(Math.atan2(c.vy,Math.abs(c.vx)));if(bb>th){thr*=clamp(1-(bb-th)*[0,2,4,7][sc],0.1,1);c.scOn=0.15}}}
     c.rpm=rpmE;
-    const eng=torque(rpmE)*thr*(0.5+0.5*c.boost*TB.peak*save.tune.boost/1.2)*fuelK(c.boost)-(1-thr)*(22+rpmE*0.006)*clamp(Math.abs(c.w)/4,0,1)*sgn(c.w*ratio);
+    const eng=torque(rpmE)*thr*(0.5+0.5*c.boost*TB.peak*effBoost()/1.2)*fuelK(c.boost)-(1-thr)*(22+rpmE*0.006)*clamp(Math.abs(c.w)/4,0,1)*sgn(c.w*ratio);
     Td=eng*ratio*P.eff;
   }
   c.thr=thr*(clutch?0.5:1);
@@ -791,15 +822,15 @@ function gearLogic(c,dt){
   if(c.gear>0&&sp<0.8&&input.brake>0.5&&input.gas<0.1){c.revT+=dt;if(c.revT>0.35){c.gear=-1;c.revT=0}}else c.revT=0;
   if(c.gear<0){if(input.gas>0.1&&c.vx>-1.5)c.gear=1;return}
   if(save.manual){
-    if(input.up){input.up=false;if(c.gear<6)shift(c,c.gear+1)}
+    if(input.up){input.up=false;if(c.gear<P.gears.length)shift(c,c.gear+1)}
     if(input.dn){input.dn=false;if(c.gear>1)shift(c,c.gear-1)}
     return}
   const road=g=>sp/P.R*P.gears[g-1]*P.fd*60/TAU;
   const drifting=Math.abs(Math.atan2(c.vy,Math.abs(c.vx)+0.5))>0.2;
-  if(c.gear<6&&(road(c.gear)>7600||(c.rpm>8000&&road(c.gear)>6100&&!drifting))&&input.gas>0.1&&!input.hand)shift(c,c.gear+1);
-  else if(c.gear>1&&road(c.gear)<3800&&road(c.gear-1)<7000&&!(drifting&&c.gear<=2&&sp>5))shift(c,c.gear-1);
+  if(c.gear<P.gears.length&&(road(c.gear)>P.limiter-700||(c.rpm>P.limiter-300&&road(c.gear)>P.limiter-2200&&!drifting))&&input.gas>0.1&&!input.hand)shift(c,c.gear+1);
+  else if(c.gear>1&&road(c.gear)<3800&&road(c.gear-1)<P.limiter-1300&&!(drifting&&c.gear<=2&&sp>5))shift(c,c.gear-1);
 }
-function shift(c,g){if(g>c.gear&&c.rpm>6000)flameT=Math.max(flameT,0.14);if(g>c.gear&&c.boost>0.3){AUD.bov(c.boost*0.8);c.boost*=0.5}c.next=g;c.shiftT=0.17;AUD.shiftBlip(g<c.gear)}
+function shift(c,g){if(g>c.gear&&c.rpm>6000)flameT=Math.max(flameT,0.14);if(g>c.gear&&c.boost>0.3){AUD.bov(c.boost*0.8);c.boost*=0.5}c.next=g;c.shiftT=GB().t;AUD.shiftBlip(g<c.gear)}
 
 /* ---------------- AI lead car (follows a drifting racing line) ---------------- */
 let LAT,LX,LZ,LH,VT,AA;
@@ -951,7 +982,7 @@ const AUD={ctx:null,ready:false,
       for(const k of['on','off']){const arr=this.slots[k],lw=k==='on'?lOn:lOff;const RP=this.L[k].map(e=>e.rpm);
         let i=0;while(i<RP.length-2&&rpm>RP[i+1])i++;const w=clamp((rpm-RP[i])/(RP[i+1]-RP[i]),0,1);
         for(let j=0;j<RP.length;j++){const sl=arr[j];if(!sl)continue;const g=j===i?Math.cos(w*Math.PI/2):j===i+1?Math.sin(w*Math.PI/2):0;
-          sl.g.gain.setTargetAtTime(g*lw,t,0.025);if(j>=i-1&&j<=i+2)sl.s.playbackRate.setTargetAtTime(Math.max(0.3,rpm/RP[j]),t,0.012)}}
+          sl.g.gain.setTargetAtTime(g*lw,t,0.025);if(j>=i-1&&j<=i+2)sl.s.playbackRate.setTargetAtTime(Math.max(0.3,rpm/RP[j]*(ENGINE.cyl/4)),t,0.012)}}
       if(c.cut>0&&c.rpm>P.limiter-400)this.limHold=0.22;else this.limHold=Math.max(0,(this.limHold||0)-dt);
       if(this.limSrc){const on=this.limHold>0;this.gLim.gain.setTargetAtTime(on?0.95:0,t,on?0.015:0.05);this.limSrc.playbackRate.setTargetAtTime(P.limiter/7700,t,0.05);
         if(on){this.eg.gain.cancelScheduledValues(t);this.eg.gain.setTargetAtTime(0.18,t,0.02)}else this.eg.gain.setTargetAtTime(0.55+0.45*(rpm/P.limiter)+0.15*L,t,0.02)}
@@ -962,7 +993,7 @@ const AUD={ctx:null,ready:false,
     this.bpI.frequency.setTargetAtTime(300+rpm*0.16,t,0.05);this.gI.gain.setTargetAtTime(L*0.03*(rpm/P.limiter),t,0.05);
     if(L<0.1&&rpm>3800&&c.gear!==0&&Math.random()<dt*5)this.pops(1);
     if(c.hitLim){c.hitLim=false;if(Math.random()<0.55)this.pops(1)}
-    this.oT.frequency.setTargetAtTime(1800+c.boost*6000,t,0.05);this.gT.gain.setTargetAtTime(c.boost*c.boost*0.022*(0.5+save.tune.boost/1.6),t,0.05);
+    this.oT.frequency.setTargetAtTime(1800+c.boost*6000,t,0.05);this.gT.gain.setTargetAtTime(c.boost*c.boost*0.022*(0.5+effBoost()/1.6),t,0.05);
     const sq=clamp((c.slipR-2.5)/10,0,1)*clamp(Math.hypot(c.vx,c.vy)/6,0,1)+clamp((c.slipF-4)/12,0,0.5);
     this.gS.gain.setTargetAtTime(Math.min(sq,1)*0.075,t,0.05);
     this.b2.frequency.setTargetAtTime(1500+clamp(Math.abs(c.vx),0,40)*8,t,0.1);
@@ -1106,7 +1137,8 @@ function resetCar(){const L=locate(car.x,car.z,car.idx,{});placeAt(car,L.i);if(S
 function newRun(){placeAt(car,0);car.gy=undefined;car.gp=0;car.gr=0;lead.gy=undefined;lastMark.fill(null);lead.s=24;lead.v=0;lead.ang=0;lead.go=false;S.total=0;S.chain=0;S.active=false;S.lap=1;S.lastS=0;S.tRun=false;S.tDone=false;S.tNow=0;camInit=true}
 function showMenu(on){paused=on;$('menu').classList.toggle('off',!on);$('bestTxt').textContent=save.best?'Best single drift: '+save.best.toLocaleString():'';if(on&&AUD.ctx)AUD.setOn(false);else if(AUD.ctx)AUD.setOn(save.sound)}
 function syncMenu(){
-  {const T=TURBOS[save.turbo]||TURBOS.gtx;$('tTurbo').textContent=T.name.replace(/^(Garrett|BorgWarner|Precision) /,'');$('tTyre').textContent=(TYRES[save.tyre]||TYRES.medium).name;drawDyno()}
+  applyDrive();$('tEngT').textContent=ENG().short;$('tEcu').textContent=ECU().name;$('tGbx').textContent=GB().name;$('tLaunch').textContent=save.launch?(ECU().launch?'On':'Needs ECU'):'Off';$('tLaunch').classList.toggle('on',save.launch&&ECU().launch);
+  {const T=curTurbo();$('tTurbo').textContent=T.name.replace(/^(Garrett|BorgWarner) /,'');$('tTyre').textContent=(TYRES[save.tyre]||TYRES.medium).name;drawDyno()}
   $('tHand').textContent=save.handling==='sim'?'Sim':'Arcade';$('tHand').classList.toggle('on',save.handling!=='sim');
   $('tAssist').textContent=save.assist?'On':'Off';$('tAssist').classList.toggle('on',save.assist);
   $('tBox').textContent=save.manual?'Manual':'Auto';$('tBox').classList.toggle('on',!save.manual);
@@ -1115,39 +1147,43 @@ function syncMenu(){
   $('tTruck').textContent=(CARS[save.truck]||CARS.yours).label;$('tTruck').classList.toggle('on',save.truck!=='built');
   $('tEng').textContent={real:'Mix (both clips)',scream:'Sr20 scream',two:'Second clip',three:'Third clip',built:'Built',orig:'First built'}[save.engine]||'Mix (both clips)';$('tEng').classList.toggle('on',save.engine!=='built'&&save.engine!=='orig');
   $('tTrack').textContent=save.track==='compound'?'Compound':(TRACKS[save.track]||{label:'Compound'}).label;
-  $('tMode').textContent=save.mode==='touge'?'Touge (grip)':'Drift';$('tFuel').textContent=(FUEL[save.fuel]||FUEL.pump).name;$('tFuel').classList.toggle('on',save.fuel==='e85');
+  $('tMode').textContent=save.mode==='touge'?'Touge (grip)':'Drift';$('tFuel').textContent=(FUEL[save.fuel]||FUEL.pump).name+(save.fuel==='e85'&&!ECU().e85?' (needs ECU)':'');$('tFuel').classList.toggle('on',fuelName()==='e85');
   $('tGfx').textContent=save.gfx==='fast'?'Fast':'High';$('tGfx').classList.toggle('on',save.gfx!=='fast');
   document.body.classList.toggle('clutch',!!save.clutch);$('tClt').textContent=save.clutch?'On':'Off';$('tClt').classList.toggle('on',!!save.clutch);
   save.tilt=save.steer==='tilt';$('tTilt').textContent={wheel:'Drag wheel',tilt:'Tilt',buttons:'Buttons'}[save.steer]||'Drag wheel';$('tTilt').classList.toggle('on',true);
   document.body.classList.toggle('wheel',save.steer==='wheel');
   if($('tEnTilt'))$('tEnTilt').style.display=save.steer==='tilt'?'block':'none';
   if(typeof applyLayout==='function')applyLayout();
-  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['tc','Traction control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['esc','Stability control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['steerSens','Steering sensitivity',0.4,2.5,0.05,v=>Math.round(v*100)+'%'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['springF','Front springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['springR','Rear springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperF','Front dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperR','Rear dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['heightF','Front ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['heightR','Rear ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['camberF','Front camber',-8,0,0.5,v=>v+'°'],['camberR','Rear camber',-4,1,0.5,v=>v+'°'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
+  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['launchRpm','Launch control rpm',3000,6500,100,v=>v+' rpm'],['tc','Traction control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['esc','Stability control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['steerSens','Steering sensitivity',0.4,2.5,0.05,v=>Math.round(v*100)+'%'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['springF','Front springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['springR','Rear springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperF','Front dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperR','Rear dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['heightF','Front ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['heightR','Rear ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['camberF','Front camber',-8,0,0.5,v=>v+'°'],['camberR','Rear camber',-4,1,0.5,v=>v+'°'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
   $('sliders').innerHTML=SL.map(([k,l,a,b,st,f])=>`<label class="sl"><span>${l}</span><input type="range" id="tu_${k}" min="${a}" max="${b}" step="${st}" value="${T[k]}"><b id="tv_${k}">${f(+T[k])}</b></label>`).join('');
   SL.forEach(([k,,,,,f])=>{$('tu_'+k).oninput=e=>{T[k]=+e.target.value;$('tv_'+k).textContent=f(T[k]);store();if(k==='boost')drawDyno()}});
   $('flip').textContent=T.flip?'Tilt flipped':'Flip tilt direction';
   $('sw').innerHTML=COLORS.map((c,i)=>`<button aria-label="Colour ${i+1}" data-i="${i}" class="${i===save.color?'sel':''}" style="background:${c}"></button>`).join('');
 }
 $('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.color=+b.dataset.i;store();syncMenu();buildPlayer()});
-function drawDyno(){const cv=$('dyno');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;const T=TURBOS[save.turbo]||TURBOS.gtx;
+function drawDyno(){const cv=$('dyno');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;const T=curTurbo();const TS=turboSet();
   const L=46,R=W-46,Tp=26,B=H-30,r0=1000,r1=ENGINE.limiter;g.clearRect(0,0,W,H);g.font='600 15px "Chakra Petch",sans-serif';
   const data=[];for(let r=r0;r<=r1;r+=100){const nm=engNm(r,T);data.push([r,nm,nm*r/7121])}
-  let mx=0;for(const k in TURBOS){const O=TURBOS[k];for(let r=r0;r<=r1;r+=100){const nm=engNm(r,O,'e85');mx=Math.max(mx,nm,nm*r/7121)}}mx=Math.ceil(mx*1.08/100)*100;const mxT=mx,mxP=mx;const X=r=>L+(r-r0)/(r1-r0)*(R-L),YT=v=>B-v/mxT*(B-Tp),YP=v=>B-v/mxP*(B-Tp);
+  let mx=0;for(const k in TS){const O=TS[k];for(let r=r0;r<=r1;r+=100){const nm=engNm(r,O,'e85');mx=Math.max(mx,nm,nm*r/7121)}}mx=Math.ceil(mx*1.08/100)*100;const mxT=mx,mxP=mx;const X=r=>L+(r-r0)/(r1-r0)*(R-L),YT=v=>B-v/mxT*(B-Tp),YP=v=>B-v/mxP*(B-Tp);
   g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;for(let r=2000;r<=8000;r+=1000){g.beginPath();g.moveTo(X(r),Tp);g.lineTo(X(r),B);g.stroke()}for(let v=0;v<=mx;v+=100){g.beginPath();g.moveTo(L,YT(v));g.lineTo(R,YT(v));g.stroke()}
   g.fillStyle='rgba(255,255,255,.55)';g.textAlign='center';for(let r=2000;r<=8000;r+=2000)g.fillText((r/1000)+'k',X(r),H-10);
   const stp=mx>600?200:100;g.textAlign='right';for(let v=stp;v<mx;v+=stp)g.fillText(v,L-6,YT(v)+5);g.textAlign='left';for(let v=stp;v<mx;v+=stp)g.fillText(v,R+6,YP(v)+5);g.fillStyle='#3fd8c8';g.textAlign='right';g.fillText('Nm',L-6,Tp+4);g.fillStyle='#ff3d7f';g.textAlign='left';g.fillText('hp',R+6,Tp+4);g.fillStyle='rgba(255,255,255,.55)';
   // other turbos, faint
-  for(const k in TURBOS){if(k===save.turbo)continue;const O=TURBOS[k];g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=1.5;g.beginPath();for(let r=r0;r<=r1;r+=100){const nm=engNm(r,O),y=YP(nm*r/7121);r===r0?g.moveTo(X(r),y):g.lineTo(X(r),y)}g.stroke()}
+  for(const k in TS){if(TS[k]===T)continue;const O=TS[k];g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=1.5;g.beginPath();for(let r=r0;r<=r1;r+=100){const nm=engNm(r,O),y=YP(nm*r/7121);r===r0?g.moveTo(X(r),y):g.lineTo(X(r),y)}g.stroke()}
   const line=(i,col,Y)=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();data.forEach((d,j)=>{j?g.lineTo(X(d[0]),Y(d[i])):g.moveTo(X(d[0]),Y(d[i]))});g.stroke()};
-  if(save.fuel==='e85'){g.setLineDash([6,5]);g.strokeStyle='rgba(255,61,127,.45)';g.lineWidth=2;g.beginPath();for(let r=r0;r<=r1;r+=100){const y=YP(engNm(r,T,'pump')*r/7121);r===r0?g.moveTo(X(r),y):g.lineTo(X(r),y)}g.stroke();g.setLineDash([])}
+  if(fuelName()==='e85'){g.setLineDash([6,5]);g.strokeStyle='rgba(255,61,127,.45)';g.lineWidth=2;g.beginPath();for(let r=r0;r<=r1;r+=100){const y=YP(engNm(r,T,'pump')*r/7121);r===r0?g.moveTo(X(r),y):g.lineTo(X(r),y)}g.stroke();g.setLineDash([])}
   line(1,'#3fd8c8',YT);line(2,'#ff3d7f',YP);
   const pk=(i)=>data.reduce((a,d)=>d[i]>a[i]?d:a);const pT=pk(1),pP=pk(2);
   g.fillStyle='#3fd8c8';g.textAlign='left';g.fillText('Torque '+Math.round(pT[1])+' Nm @ '+(pT[0]/1000).toFixed(1)+'k',L+4,18);
   g.fillStyle='#ff3d7f';g.textAlign='right';g.fillText('Power '+Math.round(pP[2])+' hp @ '+(pP[0]/1000).toFixed(1)+'k',R-4,18);
-  {let pp=0,pe=0;for(let r=r0;r<=r1;r+=100){pp=Math.max(pp,engNm(r,T,'pump')*r/7121);pe=Math.max(pe,engNm(r,T,'e85')*r/7121)}$('dnote').textContent=T.name+': '+T.note+' '+(save.fuel==='e85'?'E85 map: +'+Math.round(pe-pp)+' hp over pump gas (dashed line). ':'')+'Faint lines are the other turbos.'}}
-$('tTurbo').onclick=()=>{const o=Object.keys(TURBOS);save.turbo=o[(o.indexOf(save.turbo)+1)%o.length];store();syncMenu()};
+  {let pp=0,pe=0;for(let r=r0;r<=r1;r+=100){pp=Math.max(pp,engNm(r,T,'pump')*r/7121);pe=Math.max(pe,engNm(r,T,'e85')*r/7121)}$('dnote').textContent=ENG().name+', '+ECU().name+(ECU().boostMax<save.tune.boost?' (boost held to '+ECU().boostMax+' bar)':'')+'. '+T.name+': '+T.note+' '+(fuelName()==='e85'?'E85 map: +'+Math.round(pe-pp)+' hp over pump gas (dashed line). ':'')+'Faint lines are the other turbos.'}}
+$('tEngT').onclick=()=>{const o=Object.keys(ENGINES);save.engineType=o[(o.indexOf(save.engineType)+1)%o.length];store();syncMenu();popMsg(ENG().name+(ENG().six?': twin-turbo straight six':': turbo four'),'')};
+$('tEcu').onclick=()=>{const o=Object.keys(ECUS);save.ecu=o[(o.indexOf(save.ecu)+1)%o.length];store();syncMenu();popMsg(ECU().name+': '+ECU().note,'')};
+$('tGbx').onclick=()=>{const o=Object.keys(GEARBOXES);save.gearbox=o[(o.indexOf(save.gearbox)+1)%o.length];store();syncMenu();car.gear=Math.min(car.gear,P.gears.length);popMsg(GB().name+': '+GB().g.length+' gears','')};
+$('tLaunch').onclick=()=>{save.launch=!save.launch;store();syncMenu();popMsg(save.launch?(ECU().launch?'Launch control on: hold brake and gas at a stop for the 2-step, then let go of the brake':'Launch control needs an aftermarket ECU'):'Launch control off','')};
+$('tTurbo').onclick=()=>{const o=Object.keys(turboSet());save.turbo=o[(o.indexOf(save.turbo)+1)%o.length];store();syncMenu()};
 $('tTyre').onclick=()=>{const o=['hard','medium','soft'];save.tyre=o[(o.indexOf(save.tyre)+1)%3];store();syncMenu();popMsg((TYRES[save.tyre]).name+' tyres: '+TYRES[save.tyre].note,'')};
-$('tFuel').onclick=()=>{save.fuel=save.fuel==='e85'?'pump':'e85';store();syncMenu();popMsg(save.fuel==='e85'?'E85 map: more boost and timing, more power':'Pump gas map','')};
+$('tFuel').onclick=()=>{save.fuel=save.fuel==='e85'?'pump':'e85';store();syncMenu();popMsg(save.fuel==='e85'?(ECU().e85?'E85 map: more boost and timing, more power':'E85 needs an aftermarket ECU'):'Pump gas map','')};
 $('tMode').onclick=async()=>{save.mode=save.mode==='touge'?'drift':'touge';store();
   if(save.mode==='touge'&&!(TRACKS[save.track]||{}).open){const ok=await useTrack('vrDown');if(ok)save.track='vrDown'}else if(TRK.glb)buildAI(1.5,save.mode==='touge'?40:24);
   store();syncMenu();running=false;newRun();$('go').textContent='Drive';popMsg(save.mode==='touge'?'Touge: grip time attack. Beat your best time to the end of the pass.':'Drift mode','')};
@@ -1391,12 +1427,12 @@ function frame(now){
     for(let k=0;k<2;k++){const ls=Math.sin(lead.th),lc=Math.cos(lead.th),sd=k?-0.78:0.78;const rx=lead.x+ls*-1.38+lc*sd,rz=lead.z+lc*-1.38-ls*sd;
       if(sl>0.05&&Math.random()<sl*dt*60*0.7*save.tune.smoke)emit(rx,rz,Math.sin(lead.th-lead.ang)*lead.v*0.2,Math.cos(lead.th-lead.ang)*lead.v*0.2,1.1+sl*1.0,(1.5+sl*2.2)*(0.5+0.5*save.tune.smoke),lead.gy);
       mark(2+k,rx,rz,sl>0.2?sl:0,lead.gy)}
-    AUD.update(car,dt);
+    AUD.update(car,dt);if(car.twoStep>0&&Math.random()<dt*16)AUD.pops(1+(Math.random()*2|0));
     // HUD
     if(hud.lblMode!==save.mode){hud.lblMode=save.mode;$('score').previousElementSibling.textContent=save.mode==='touge'?'Time':'Score'}
     if(save.mode==='touge'){setText('score',fmtT(S.tNow||0));const bt=save['touge_'+save.track];setText('lap',bt?'Best '+fmtT(bt):(TRK.open?'Time attack':'Pick a pass track'))}
     else{setText('score',Math.round(S.total).toLocaleString());setText('lap',TRK.open?'Point to point':'Lap '+S.lap)}
-    setText('bst','Boost '+(car.boost*(TURBOS[save.turbo]||TURBOS.gtx).peak*save.tune.boost).toFixed(1)+' bar');
+    setText('bst',(car.twoStep>0?'2-step  ':'')+'Boost '+(car.boost*curTurbo().peak*effBoost()).toFixed(1)+' bar');
     setText('spd',String(Math.round(sp*3.6)));
     setText('gear',car.shiftT>0?'N':car.gear<0?'R':String(car.gear));
     $('tachfill').style.width=(clamp(car.rpm/P.limiter,0,1)*100).toFixed(1)+'%';
