@@ -72,6 +72,7 @@ body.clutch #clt{display:grid}body.tilt #clt{bottom:18px;height:30vh;min-height:
 #lay{position:fixed;left:0;right:0;top:0;z-index:4;display:none;pointer-events:auto;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:rgba(20,16,31,.88);color:#fff;font:500 14px "Chakra Petch",sans-serif}
 .lbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.lsz{display:flex;align-items:center;gap:8px}.lsz input{width:min(30vw,220px);accent-color:#ff3d7f;height:28px}
 body.edit #lay{display:block}body.edit .hud{visibility:hidden}body.edit .ctl{border-style:dashed}body.edit .ctl.sel{border:3px solid #ff3d7f}
+.dyno{margin:2px 0 8px}.dyno canvas{width:100%;height:auto;border-radius:10px;background:#0e0b18;display:block}.dnote{font-size:12px;opacity:.8;margin-top:4px}
 details.tune{font-size:14px}details.tune summary{cursor:pointer;font-weight:700;padding:6px 0;font-size:15px}
 .sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;align-items:center;gap:8px;margin:6px 0}
 .sl input{width:100%;accent-color:#ff3d7f;height:28px}.sl b{text-align:right;font-weight:500}
@@ -161,6 +162,10 @@ h1 i{font-style:normal;color:var(--hot)}
       <div class="row"><span>Car colour</span><div class="sw" id="sw"></div></div>
       <div class="row"><span>Track</span><button class="tg on" id="tTrack">Compound</button></div>
       <div class="row"><span>Steering</span><button class="tg" id="tTilt">Tilt</button></div>
+      <div class="row"><span>Turbo</span><button class="tg on" id="tTurbo">GTX3076R</button></div>
+      <div class="dyno"><canvas id="dyno" width="560" height="250"></canvas><div class="dnote" id="dnote"></div></div>
+      <div class="row"><span>Tyres</span><button class="tg on" id="tTyre">Medium</button></div>
+      <div class="row"><span>Handling</span><button class="tg on" id="tHand">Arcade</button></div>
       <div class="row"><span>Steering help</span><button class="tg" id="tAssist">On</button></div>
       <div class="row"><span>Clutch button</span><button class="tg" id="tClt">Off</button></div>
       <div class="row"><span>Gearbox</span><button class="tg" id="tBox">Auto</button></div>
@@ -197,8 +202,16 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 
 /* ---------------- saved settings ---------------- */
 const KEY='tandemline.v1';
-const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55};
-const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',layout:{},tune:Object.assign({},TUNE_DEF)};
+const TURBOS={
+  gt28:{name:'Garrett GT2860RS',note:'Small. Spools early, runs out of breath up top.',from:2500,full:3900,spool:2.6,peak:1.0,fade:0.38,mid:0},
+  efr:{name:'BorgWarner EFR 7163',note:'Beefy mid range. Big shove from 4,000 to 6,000.',from:2800,full:4200,spool:2.1,peak:1.12,fade:0.3,mid:0.32},
+  gtx:{name:'Garrett GTX3076R',note:'All-rounder. Strong mid and top.',from:3300,full:5100,spool:1.6,peak:1.22,fade:0.06,mid:0},
+  p64:{name:'Precision 6466',note:'Big. Lazy down low, huge top end.',from:4300,full:6400,spool:1.05,peak:1.6,fade:0,mid:0}};
+const TYRES={hard:{name:'Hard',note:'Slides easily, less grip',muF:0.93,muR:0.88,B:0.9},medium:{name:'Medium',note:'Balanced',muF:1,muR:1,B:1},soft:{name:'Soft',note:'Lots of grip, harder to break loose',muF:1.08,muR:1.1,B:1.1}};
+function boostLevel(rpm,T){const x=clamp((rpm-T.from)/(T.full-T.from),0,1),sm=x*x*(3-2*x);const top=1-T.fade*clamp((rpm-T.full)/(ENGINE.limiter-T.full),0,1);return sm*top+T.mid*Math.exp(-Math.pow((rpm-5000)/1000,2))*sm}
+let ARC_DIR=1,ARC_K=6,ARC_V=2.8;
+const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55,springF:1,springR:1,damperF:1,damperR:1,heightF:0,heightR:0,camberF:-4,camberR:-1};
+const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',handling:'arcade',turbo:'gtx',tyre:'medium',layout:{},tune:Object.assign({},TUNE_DEF)};
 function loadSave(d){try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){} if(d&&d.save)Object.assign(save,d.save);save.tune=Object.assign({},TUNE_DEF,save.tune||{});if(!save.layout||typeof save.layout!=='object')save.layout={}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({save}));
@@ -675,18 +688,18 @@ function stepCar(c,dt){
   const slide=clamp(Math.abs(beta)/0.25,0,1);
   const lock=clamp(lerp(1,0.42,clamp((speed-12)/34,0,1))+slide,0,1);
   const sIn=input.steer*lock;
-  const caster=save.tune.help;
+  const ARC=save.handling!=='sim';const caster=save.tune.help*(ARC?1.25:1);
   const lockR=save.tune.lock*Math.PI/180;P.maxSteer=lockR;
   let target=sIn*P.maxSteer+(1-Math.abs(input.steer)*0.9)*caster*clamp(betaF,-P.maxSteer,P.maxSteer)*(speed>2.5?1:0);
   target=clamp(target,-P.maxSteer,P.maxSteer);
   c.steer+=clamp(target-c.steer,-5.5*dt,5.5*dt);
   // loads
-  const FzF=clamp(m*g*P.b/L-m*c.ax*P.h/L,0.2*m*g,m*g),FzR=clamp(m*g*P.a/L+m*c.ax*P.h/L,0.2*m*g,m*g);
+  const hC=P.h+(save.tune.heightF+save.tune.heightR)*0.005;const FzF=clamp(m*g*P.b/L-m*c.ax*hC/L,0.2*m*g,m*g),FzR=clamp(m*g*P.a/L+m*c.ax*hC/L,0.2*m*g,m*g);
   // drivetrain
   const ratio=ratioOf(c.gear);
   const clutch=input.hand||input.clutch||c.shiftT>0;
-  const boostT=gas*clamp((c.rpm-ENGINE.turboFrom)/(ENGINE.turboFull-ENGINE.turboFrom),0,1);
-  c.boost+=clamp(boostT-c.boost,-4*dt,1.6*dt);
+  const TB=TURBOS[save.turbo]||TURBOS.gtx;const boostT=gas*boostLevel(c.rpm,TB);
+  c.boost+=clamp(boostT-c.boost,-4*dt,TB.spool*dt);
   let Td=0,thr=gas;
   if(clutch){
     if(c.shiftT>0){const tr=Math.abs(c.w*ratioOf(c.next)*60/TAU);c.rpm+=(Math.max(tr,P.idle)-c.rpm)*Math.min(1,dt*22);thr=0}
@@ -700,7 +713,7 @@ function stepCar(c,dt){
     if(rpmE>P.limiter){c.cut=0.085;c.hitLim=true}
     if(c.cut>0){c.cut-=dt;thr=0}
     c.rpm=rpmE;
-    const eng=torque(rpmE)*thr*(0.5+0.5*c.boost*save.tune.boost/1.2)-(1-thr)*(22+rpmE*0.006)*clamp(Math.abs(c.w)/4,0,1)*sgn(c.w*ratio);
+    const eng=torque(rpmE)*thr*(0.5+0.5*c.boost*TB.peak*save.tune.boost/1.2)-(1-thr)*(22+rpmE*0.006)*clamp(Math.abs(c.w)/4,0,1)*sgn(c.w*ratio);
     Td=eng*ratio*P.eff;
   }
   c.thr=thr*(clutch?0.5:1);
@@ -711,7 +724,11 @@ function stepCar(c,dt){
   const sx=(c.w*P.R-c.vx)/vden,sy=vyR/vden;
   const sR=Math.hypot(sx,sy);
   let FxR=0,FyR=0;
-  const T_=save.tune,muR=T_.grip*psiMu(T_.psiR),BR=psiB(T_.psiR),muF=P.muF*psiMu(T_.psiF),BF=psiB(T_.psiF);
+  const T_=save.tune,TY=TYRES[save.tyre]||TYRES.medium;
+  // suspension: the stiffer end takes more of the cornering load transfer and loses grip; camber has a sweet spot
+  const shF=T_.springF/(T_.springF+T_.springR),lat=Math.min(Math.abs(c.ay)/9.81,1.3);
+  const susF=(1-0.14*(shF-0.5)*2*lat)*(1-0.006*Math.pow(T_.camberF+4,2)),susR=(1+0.14*(shF-0.5)*2*lat)*(1-0.01*Math.pow(T_.camberR+1,2));
+  const muR=T_.grip*psiMu(T_.psiR)*TY.muR*susR,BR=psiB(T_.psiR)*TY.B,muF=P.muF*psiMu(T_.psiF)*TY.muF*susF,BF=psiB(T_.psiF)*TY.B;
   if(sR>1e-6){const F=muR*FzR*MF(sR,BR);FxR=F*sx/sR;FyR=-F*sy/sR}
   // implicit wheel update
   const dF=(fx2(sx+0.002,sy,muR,FzR,BR)-FxR)/0.002*(P.R/vden);
@@ -732,8 +749,15 @@ function stepCar(c,dt){
   c.vy+=(ay-c.r*c.vx)*dt;
   c.r+=(P.a*FyF-P.b*FyR)/P.Iz*dt;
   if(save.assist&&speed>4){const b=Math.atan2(c.vy,Math.abs(c.vx));if(Math.abs(b)>0.75)c.r+=sgn(b)*(Math.abs(b)-0.75)*16*dt;if(sgn(c.r)===-sgn(b)&&Math.abs(b)>0.35)c.r*=1-dt*0.8}
+  // Arcade handling: holds the drift angle for you. Steering into the slide asks for more angle, out of it for less.
+  if(ARC&&speed>5){const b=Math.atan2(c.vy,Math.abs(c.vx)),ab=Math.abs(b);
+    if(ab>0.07&&gas>0.2){const into=clamp(-input.steer*sgn(b)*ARC_DIR,-1,1);const bt=clamp(0.5+0.38*into,0.15,0.92);
+      const wgt=clamp((ab-0.07)/0.1,0,1);c.r+=sgn(b)*(ab-bt)*ARC_K*dt*wgt;
+      {const vt=speed*Math.sin(bt)*sgn(b);c.vy+=(vt-c.vy)*Math.min(1,ARC_V*dt)*wgt;const v2=Math.hypot(c.vx,c.vy)||1;c.vx*=speed/v2;c.vy*=speed/v2}
+      if(speed<32){const k=1.6*gas*dt;c.vx+=k*c.vx/speed;c.vy+=k*c.vy/speed}}
+    if(ab>0.95)c.r+=sgn(b)*(ab-0.95)*22*dt}
   if(speed<1.2&&gas<0.05){const k=Math.max(0,1-dt*5);c.vx*=k;c.vy*=k;c.r*=k}
-  c.ax+=(ax-c.ax)*Math.min(1,dt*8);c.ay+=(ay-c.ay)*Math.min(1,dt*8);
+  {const dmp=(save.tune.damperF+save.tune.damperR)/2;c.ax+=(ax-c.ax)*Math.min(1,dt*8*dmp);c.ay+=(ay-c.ay)*Math.min(1,dt*8*dmp)}
   if(c.gp)c.vx-=9.81*Math.sin(c.gp)*dt;
   c.th+=c.r*dt;
   const s=Math.sin(c.th),co=Math.cos(c.th);
@@ -879,6 +903,9 @@ const AUD={ctx:null,ready:false,
     if(mode==='real'){try{const m=await (await fetch('snd/real/manifest.json')).json();
       // only your real engine: every rev point comes from your recordings, stretched to cover the ends
       L={on:m.on.map(r=>({rpm:r,url:'snd/real/on_'+r+'.wav'})),off:m.off.map(r=>({rpm:r,url:'snd/real/off_'+r+'.wav'})),lim:m.limiter?'snd/real/'+m.limiter:null}}catch(e){}}
+    else if(mode==='scream'||mode==='two'){try{const m=await (await fetch('snd/'+mode+'/manifest.json')).json();const d='snd/'+mode+'/';
+      L={on:m.on.map(r=>({rpm:r,url:d+'on_'+r+'.wav'})),off:m.off.map(r=>({rpm:r,url:d+'off_'+r+'.wav'})),lim:m.limiter?d+m.limiter:null}}catch(e){}}
+    else if(mode==='orig')L={on:built.map(r=>({rpm:r,url:'snd/orig/on_'+r+'.wav'})),off:built.map(r=>({rpm:r,url:'snd/orig/off_'+r+'.wav'}))};
     const loadWav=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>ctx.decodeAudioData(b,res,rej)));
     try{
       const bufs={};for(const k of['on','off'])bufs[k]=await Promise.all(L[k].map(e=>loadWav(e.url)));
@@ -1028,7 +1055,10 @@ function readInput(dt){
   const kt=(kl?1:0)-(kr?1:0);kSteer+=clamp(kt-kSteer,-6*dt,6*dt);
   const ks=kt===0&&Math.abs(kSteer)<0.05?0:kSteer;
   let ts=0;if(TILT.on){let v=wrapA((TILT.raw-TILT.center)*Math.PI/180)*180/Math.PI;ts=clamp(v*save.tune.steerSens/save.tune.tiltSens,-1,1)*(save.tune.flip?-1:1);if(Math.abs(ts)<0.04)ts=0}
-  input.steer=clamp(touch.steer+ks+ts,-1,1);
+  if(save.handling!=='sim'&&ts){const dz=0.07,a=Math.abs(ts);ts=a<dz?0:sgn(ts)*Math.pow((a-dz)/(1-dz),1.35)}
+  let st=clamp(touch.steer+ks+ts,-1,1);
+  if(save.handling!=='sim'){readInput.sm=(readInput.sm||0)+(st-(readInput.sm||0))*Math.min(1,(dt||0.016)/(TILT.on?0.14:0.07));st=readInput.sm}
+  input.steer=st;
   if(save.steer==='wheel'){const a=-touch.steer*140;if(Math.abs(a-(readInput.a||0))>0.5){readInput.a=a;$('whlsvg').style.transform='rotate('+a.toFixed(1)+'deg)'}}
   input.gas=Math.max(touch.gas,(keys.ArrowUp||keys.KeyW)?1:0);
   input.brake=Math.max(touch.brake,(keys.ArrowDown||keys.KeyS)?1:0);
@@ -1047,12 +1077,14 @@ function resetCar(){const L=locate(car.x,car.z,car.idx,{});placeAt(car,L.i);if(S
 function newRun(){placeAt(car,0);car.gy=undefined;car.gp=0;car.gr=0;lead.gy=undefined;lastMark.fill(null);lead.s=24;lead.v=0;lead.ang=0;lead.go=false;S.total=0;S.chain=0;S.active=false;S.lap=1;S.lastS=0;camInit=true}
 function showMenu(on){paused=on;$('menu').classList.toggle('off',!on);$('bestTxt').textContent=save.best?'Best single drift: '+save.best.toLocaleString():'';if(on&&AUD.ctx)AUD.setOn(false);else if(AUD.ctx)AUD.setOn(save.sound)}
 function syncMenu(){
+  {const T=TURBOS[save.turbo]||TURBOS.gtx;$('tTurbo').textContent=T.name.replace(/^(Garrett|BorgWarner|Precision) /,'');$('tTyre').textContent=(TYRES[save.tyre]||TYRES.medium).name;drawDyno()}
+  $('tHand').textContent=save.handling==='sim'?'Sim':'Arcade';$('tHand').classList.toggle('on',save.handling!=='sim');
   $('tAssist').textContent=save.assist?'On':'Off';$('tAssist').classList.toggle('on',save.assist);
   $('tBox').textContent=save.manual?'Manual':'Auto';$('tBox').classList.toggle('on',!save.manual);
   $('tSnd').textContent=save.sound?'On':'Off';$('tSnd').classList.toggle('on',save.sound);
   document.body.classList.toggle('manual',save.manual);
   $('tTruck').textContent=(CARS[save.truck]||CARS.yours).label;$('tTruck').classList.toggle('on',save.truck!=='built');
-  $('tEng').textContent=save.engine==='built'?'Built':'Your car';$('tEng').classList.toggle('on',save.engine!=='built');
+  $('tEng').textContent={real:'Mix (both clips)',scream:'Sr20 scream',two:'Second clip',built:'Built',orig:'First built'}[save.engine]||'Mix (both clips)';$('tEng').classList.toggle('on',save.engine!=='built'&&save.engine!=='orig');
   $('tTrack').textContent={compound:'Compound',koppie:'Springbok: Koppie',town:'Springbok: Town'}[save.track]||'Compound';
   $('tGfx').textContent=save.gfx==='fast'?'Fast':'High';$('tGfx').classList.toggle('on',save.gfx!=='fast');
   document.body.classList.toggle('clutch',!!save.clutch);$('tClt').textContent=save.clutch?'On':'Off';$('tClt').classList.toggle('on',!!save.clutch);
@@ -1060,18 +1092,36 @@ function syncMenu(){
   document.body.classList.toggle('wheel',save.steer==='wheel');
   if($('tEnTilt'))$('tEnTilt').style.display=save.steer==='tilt'?'block':'none';
   if(typeof applyLayout==='function')applyLayout();
-  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['steerSens','Steering sensitivity',0.4,2.5,0.05,v=>Math.round(v*100)+'%'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
+  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['steerSens','Steering sensitivity',0.4,2.5,0.05,v=>Math.round(v*100)+'%'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['springF','Front springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['springR','Rear springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperF','Front dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperR','Rear dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['heightF','Front ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['heightR','Rear ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['camberF','Front camber',-8,0,0.5,v=>v+'°'],['camberR','Rear camber',-4,1,0.5,v=>v+'°'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
   $('sliders').innerHTML=SL.map(([k,l,a,b,st,f])=>`<label class="sl"><span>${l}</span><input type="range" id="tu_${k}" min="${a}" max="${b}" step="${st}" value="${T[k]}"><b id="tv_${k}">${f(+T[k])}</b></label>`).join('');
-  SL.forEach(([k,,,,,f])=>{$('tu_'+k).oninput=e=>{T[k]=+e.target.value;$('tv_'+k).textContent=f(T[k]);store()}});
+  SL.forEach(([k,,,,,f])=>{$('tu_'+k).oninput=e=>{T[k]=+e.target.value;$('tv_'+k).textContent=f(T[k]);store();if(k==='boost')drawDyno()}});
   $('flip').textContent=T.flip?'Tilt flipped':'Flip tilt direction';
   $('sw').innerHTML=COLORS.map((c,i)=>`<button aria-label="Colour ${i+1}" data-i="${i}" class="${i===save.color?'sel':''}" style="background:${c}"></button>`).join('');
 }
 $('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.color=+b.dataset.i;store();syncMenu();buildPlayer()});
+function drawDyno(){const cv=$('dyno');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;const T=TURBOS[save.turbo]||TURBOS.gtx;
+  const L=46,R=W-46,Tp=26,B=H-30,r0=1000,r1=ENGINE.limiter;g.clearRect(0,0,W,H);g.font='600 15px "Chakra Petch",sans-serif';
+  const data=[];for(let r=r0;r<=r1;r+=100){const nm=torque(r)*(0.5+0.5*boostLevel(r,T)*T.peak*save.tune.boost/1.2);data.push([r,nm,nm*r/7121])}
+  let mx=0;for(const k in TURBOS){const O=TURBOS[k];for(let r=r0;r<=r1;r+=100){const nm=torque(r)*(0.5+0.5*boostLevel(r,O)*O.peak*save.tune.boost/1.2);mx=Math.max(mx,nm,nm*r/7121)}}mx=Math.ceil(mx*1.08/100)*100;const mxT=mx,mxP=mx;const X=r=>L+(r-r0)/(r1-r0)*(R-L),YT=v=>B-v/mxT*(B-Tp),YP=v=>B-v/mxP*(B-Tp);
+  g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;for(let r=2000;r<=8000;r+=1000){g.beginPath();g.moveTo(X(r),Tp);g.lineTo(X(r),B);g.stroke()}for(let v=0;v<=mx;v+=100){g.beginPath();g.moveTo(L,YT(v));g.lineTo(R,YT(v));g.stroke()}
+  g.fillStyle='rgba(255,255,255,.55)';g.textAlign='center';for(let r=2000;r<=8000;r+=2000)g.fillText((r/1000)+'k',X(r),H-10);
+  const stp=mx>600?200:100;g.textAlign='right';for(let v=stp;v<mx;v+=stp)g.fillText(v,L-6,YT(v)+5);g.textAlign='left';for(let v=stp;v<mx;v+=stp)g.fillText(v,R+6,YP(v)+5);g.fillStyle='#3fd8c8';g.textAlign='right';g.fillText('Nm',L-6,Tp+4);g.fillStyle='#ff3d7f';g.textAlign='left';g.fillText('hp',R+6,Tp+4);g.fillStyle='rgba(255,255,255,.55)';
+  // other turbos, faint
+  for(const k in TURBOS){if(k===save.turbo)continue;const O=TURBOS[k];g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=1.5;g.beginPath();for(let r=r0;r<=r1;r+=100){const nm=torque(r)*(0.5+0.5*boostLevel(r,O)*O.peak*save.tune.boost/1.2),y=YP(nm*r/7121);r===r0?g.moveTo(X(r),y):g.lineTo(X(r),y)}g.stroke()}
+  const line=(i,col,Y)=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();data.forEach((d,j)=>{j?g.lineTo(X(d[0]),Y(d[i])):g.moveTo(X(d[0]),Y(d[i]))});g.stroke()};
+  line(1,'#3fd8c8',YT);line(2,'#ff3d7f',YP);
+  const pk=(i)=>data.reduce((a,d)=>d[i]>a[i]?d:a);const pT=pk(1),pP=pk(2);
+  g.fillStyle='#3fd8c8';g.textAlign='left';g.fillText('Torque '+Math.round(pT[1])+' Nm @ '+(pT[0]/1000).toFixed(1)+'k',L+4,18);
+  g.fillStyle='#ff3d7f';g.textAlign='right';g.fillText('Power '+Math.round(pP[2])+' hp @ '+(pP[0]/1000).toFixed(1)+'k',R-4,18);
+  $('dnote').textContent=T.name+': '+T.note+' Faint lines are the other turbos.'}
+$('tTurbo').onclick=()=>{const o=Object.keys(TURBOS);save.turbo=o[(o.indexOf(save.turbo)+1)%o.length];store();syncMenu()};
+$('tTyre').onclick=()=>{const o=['hard','medium','soft'];save.tyre=o[(o.indexOf(save.tyre)+1)%3];store();syncMenu();popMsg((TYRES[save.tyre]).name+' tyres: '+TYRES[save.tyre].note,'')};
+$('tHand').onclick=()=>{save.handling=save.handling==='sim'?'arcade':'sim';store();syncMenu();popMsg(save.handling==='sim'?'Sim: raw handling, you hold the angle':'Arcade: smoother steering, angle held for you','')};
 $('tAssist').onclick=()=>{save.assist=!save.assist;store();syncMenu()};
 $('tBox').onclick=()=>{save.manual=!save.manual;store();syncMenu()};
 $('tGfx').onclick=()=>{save.gfx=save.gfx==='fast'?'high':'fast';store();syncMenu();applyGfx()};
 $('tTrack').onclick=async()=>{const order=['compound','koppie','town'];const nx=order[(order.indexOf(save.track)+1)%3];const ok=await useTrack(nx);if(ok){save.track=nx;store();syncMenu();running=false;newRun();$('go').textContent='Drive'}};
-$('tEng').onclick=()=>{save.engine=save.engine==='built'?'real':'built';store();syncMenu();if(AUD.ctx)AUD.loadEngine(save.engine)};
+const ENGS=['real','scream','two','built','orig'];$('tEng').onclick=()=>{save.engine=ENGS[(ENGS.indexOf(save.engine)+1)%ENGS.length];store();syncMenu();if(AUD.ctx)AUD.loadEngine(save.engine)};
 $('tTruck').onclick=()=>{const o=['yours','s15','built'];save.truck=o[(o.indexOf(save.truck)+1)%o.length];store();syncMenu();buildPlayer();ensureTruckModel()};
 $('tEnTilt').onclick=()=>{AUD.init();enableTilt();setTimeout(()=>{if(TILT.on)popMsg('Tilt is on. Hold the phone level and tap the centre button to re-centre.','good')},1200)};
 $('tClt').onclick=()=>{save.clutch=!save.clutch;store();syncMenu()};
@@ -1294,7 +1344,7 @@ function frame(now){
     // HUD
     setText('score',Math.round(S.total).toLocaleString());
     setText('lap','Lap '+S.lap);
-    setText('bst','Boost '+(car.boost*save.tune.boost).toFixed(1)+' bar');
+    setText('bst','Boost '+(car.boost*(TURBOS[save.turbo]||TURBOS.gtx).peak*save.tune.boost).toFixed(1)+' bar');
     setText('spd',String(Math.round(sp*3.6)));
     setText('gear',car.shiftT>0?'N':car.gear<0?'R':String(car.gear));
     $('tachfill').style.width=(clamp(car.rpm/P.limiter,0,1)*100).toFixed(1)+'%';
@@ -1305,7 +1355,8 @@ function frame(now){
     $('angfill').style.width=(clamp((S.angle||0)/70,0,1)*100).toFixed(1)+'%';
   }
   updateSmoke(dt);
-  syncCarVisual(playerCar,car.x,car.z,car.th,car.steer,(car.wf||0)*dt,car.w*dt,clamp(car.ay*0.011,-0.07,0.07),clamp(-car.ax*0.006,-0.05,0.05),input.brake>0||input.hand,car.gy,car.gp,car.gr);
+  syncCarVisual(playerCar,car.x,car.z,car.th,car.steer,(car.wf||0)*dt,car.w*dt,clamp(car.ay*0.011*2/(save.tune.springF+save.tune.springR),-0.09,0.09),clamp(-car.ax*0.006*2/(save.tune.springF+save.tune.springR),-0.06,0.06)+(save.tune.heightR-save.tune.heightF)*0.0035,input.brake>0||input.hand,car.gy,car.gp,car.gr);
+  playerCar.tilt.position.y=(save.tune.heightF+save.tune.heightR)*0.005;
   syncCarVisual(leadCar,lead.x,lead.z,lead.th,lead.steer,lead.v/P.R*dt,lead.spin*0+lead.v*(1+Math.abs(lead.ang)*1.6)/P.R*dt,clamp(lead.ang*0.05,-0.05,0.05),0,false,lead.gy);
   flameT=Math.max(0,flameT-dt);
   for(const f of playerCar.flames){const on=flameT>0&&Math.random()<0.8;f.visible=on;if(on){const k=0.6+Math.random()*0.9;f.scale.set(0.8+Math.random()*0.5,0.8+Math.random()*0.5,k)}}
@@ -1334,7 +1385,7 @@ function makeIcon(){return;try{const c=document.createElement('canvas');c.width=
 function start(d){
   loadSave(d);syncMenu();buildPlayer();newRun();applyGfx();ensureTruckModel();
   if(save.track&&save.track!=='compound')useTrack(save.track).then(ok=>{if(!ok)save.track='compound';syncMenu();newRun()});makeIcon();showMenu(true);
-  window.__AUD=AUD;window.__drift={TGLB,get playerCar(){return playerCar},lineCheck:()=>{let on=0,l=0;for(let i=0;i<N;i++){const h=heightAt(PX[i],PZ[i]);if(h&&h.road)on++;const h2=heightAt(LX[i],LZ[i]);if(h2&&h2.road)l++}return{N,LEN:Math.round(LEN),centreOnRoad:on/N,aiOnRoad:l/N}},useTrack,TRK,heightAt,car,lead,S,input,BOT,P,stepCar,gearLogic,newCar,start:()=>{$('go').onclick()},LEN,N,fps:()=>fps,KS,locate,newRun};
+  window.__AUD=AUD;window.__drift={save,setArc:(d,k,v)=>{ARC_DIR=d;ARC_K=k;if(v)ARC_V=v},TGLB,get playerCar(){return playerCar},lineCheck:()=>{let on=0,l=0;for(let i=0;i<N;i++){const h=heightAt(PX[i],PZ[i]);if(h&&h.road)on++;const h2=heightAt(LX[i],LZ[i]);if(h2&&h2.road)l++}return{N,LEN:Math.round(LEN),centreOnRoad:on/N,aiOnRoad:l/N}},useTrack,TRK,heightAt,car,lead,S,input,BOT,P,stepCar,gearLogic,newCar,start:()=>{$('go').onclick()},LEN,N,fps:()=>fps,KS,locate,newRun};
   requestAnimationFrame(t=>{last=t;frame(t)});
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{});
