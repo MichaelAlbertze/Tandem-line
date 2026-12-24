@@ -150,7 +150,7 @@ h1 i{font-style:normal;color:var(--hot)}
   <div class="card">
     <div>
       <h1>Tandem<i>Line</i></h1>
-      <div class="sub">Version 0.18 &middot; drift, touge and tuning</div>
+      <div class="sub">Version 0.19 &middot; drift, touge and tuning</div>
       <ul class="how">
         <li>Hold <b>Gas</b> into a corner and tap a direction to kick the tail out.</li>
         <li>Feather <b>Gas</b> to hold the angle. Tap <b>E-brake</b> to start a slide or fix one.</li>
@@ -188,7 +188,7 @@ h1 i{font-style:normal;color:var(--hot)}
       <div class="row"><span>Button layout</span><button class="tg" id="tLay">Move and resize</button></div>
       <button id="go">Drive</button>
       <div class="best" id="bestTxt"></div>
-      <div class="credit">Coupé model by <a href="https://sketchfab.com/autoNgraphic" target="_blank" rel="noopener">autoNgraphic</a> (<a href="https://sketchfab.com/3d-models/nissan-s15-drift-free-18348c1698f74d9db1497a791bd21a2f" target="_blank" rel="noopener">source</a>), <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Reduced for phones, badges removed. GT coupé and Wide coupé models by <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener">Ddiaz Design</a> (<a href="https://sketchfab.com/3d-models/2005-nismo-nissan-skyline-r34-gtr-z-tune-6a0e311f8c404fbaad783ed587014c1d" target="_blank" rel="noopener">source</a>, <a href="https://sketchfab.com/3d-models/2018-garage-mak-nissan-s15-silvia-reggie-mah-76c47541645348969a1a85ae53e92e5c" target="_blank" rel="noopener">source</a>), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, reduced and badges removed; non-commercial use only. 4x4 pickup model by <a href="https://sketchfab.com/DR1KING100K" target="_blank" rel="noopener">DR1KING100K</a> (<a href="https://sketchfab.com/3d-models/toyota-land-cruiser-2016-76-194b33a136f947b8aec574936aa8681e" target="_blank" rel="noopener">source</a>), <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, reduced and badges removed. Van Rhyns Pass road data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), elevation from Copernicus DEM.</div>
+      <div class="credit">Coupé model by <a href="https://sketchfab.com/autoNgraphic" target="_blank" rel="noopener">autoNgraphic</a> (<a href="https://sketchfab.com/3d-models/nissan-s15-drift-free-18348c1698f74d9db1497a791bd21a2f" target="_blank" rel="noopener">source</a>), <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Reduced for phones, badges removed. GT coupé and Wide coupé models by <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener">Ddiaz Design</a> (<a href="https://sketchfab.com/3d-models/2005-nismo-nissan-skyline-r34-gtr-z-tune-6a0e311f8c404fbaad783ed587014c1d" target="_blank" rel="noopener">source</a>, <a href="https://sketchfab.com/3d-models/2018-garage-mak-nissan-s15-silvia-reggie-mah-76c47541645348969a1a85ae53e92e5c" target="_blank" rel="noopener">source</a>), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, reduced and badges removed; non-commercial use only. 4x4 pickup model by <a href="https://sketchfab.com/DR1KING100K" target="_blank" rel="noopener">DR1KING100K</a> (<a href="https://sketchfab.com/3d-models/toyota-land-cruiser-2016-76-194b33a136f947b8aec574936aa8681e" target="_blank" rel="noopener">source</a>), <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, reduced and badges removed. Van Rhyns Pass road data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), elevation from Copernicus DEM. Springbok full town streets and buildings from OpenStreetMap (ODbL), elevation from Mapterhorn and Copernicus DEM.</div>
     </div>
   </div>
 </div>
@@ -224,7 +224,9 @@ const ENGINES={
   beams:{name:'Beams 2.0 turbo',short:'Beams 2.0 (I4)',cyl:4,idle:1000,limiter:8300,tq:[[0,120],[1000,150],[2500,210],[3500,300],[4500,390],[6000,410],[7500,370],[8300,330],[9000,250]],six:false},
   sr20:{name:'SR20DET',short:'SR20DET (I4)',cyl:4,idle:900,limiter:7800,tq:[[0,110],[1000,140],[2500,205],[3500,285],[4500,350],[5500,362],[7000,322],[7800,292],[9000,200]],six:false},
   rb26:{name:'RB26DETT',short:'RB26DETT (I6)',cyl:6,idle:950,limiter:8000,tq:[[0,150],[1000,190],[2500,270],[3500,360],[4500,450],[5500,480],[7000,442],[8000,402],[9000,300]],six:true},
-  efi45:{name:'4.5 EFI straight six',short:'4.5 EFI (I6)',cyl:6,idle:650,limiter:5000,tq:[[0,210],[800,280],[1800,360],[2800,425],[3600,440],[4300,415],[5000,370],[6000,250]],six:true,note:'big torque low down, revs to 5,000'}};
+  efi45:{name:'4.5 EFI straight six',short:'4.5 EFI (I6)',cyl:6,idle:650,limiter:5000,tq:[[0,210],[800,280],[1800,360],[2800,425],[3600,440],[4300,415],[5000,370],[6000,250]],six:true,note:'big torque low down, revs to 5,000'},
+  jz2:{name:'2JZ-GTE',short:'2JZ-GTE (I6)',cyl:6,idle:750,limiter:7200,tq:[[0,170],[1000,220],[2500,330],[3500,470],[4500,560],[5500,575],[6500,520],[7200,470],[8000,350]],six:true,note:'3.0 twin-turbo straight six, huge mid-range'},
+  rb25:{name:'RB25DET Neo',short:'RB25 Neo (I6)',cyl:6,idle:750,limiter:7500,tq:[[0,140],[1000,180],[2500,260],[3500,350],[4500,420],[5500,430],[6500,395],[7500,350],[8500,250]],six:true,note:'2.5 turbo straight six with VCT, strong mid and top'}};
 const ECUS={stock:{name:'Stock ECU',boostMax:0.8,lim:-300,launch:false,e85:false,pw:1,note:'Boost held to 0.8 bar, no launch control, no E85'},
   link:{name:'Link G4X',boostMax:2,lim:0,launch:true,e85:true,pw:1,note:'Full boost, launch control, E85'},
   haltech:{name:'Haltech Elite 2500',boostMax:2,lim:0,launch:true,e85:true,pw:1,note:'Full boost, launch control, E85'},
@@ -240,6 +242,10 @@ const BUILDS={
          heads:[{name:'Stock SR20 head',top:0,low:0,lim:0,note:'Smooth and strong low down'},{name:'Ported + Tomei Poncams',top:0.08,low:0.02,lim:300,note:'More top end'},{name:'Race head + HKS 272 cams',top:0.16,low:0.07,lim:600,note:'Big top end, softer below 3,500'}]},
   efi45:{blocks:[{name:'Stock 4.5 block',tq:1,boost:1.0,lim:0,note:'Holds about 1 bar'},{name:'Forged (Wiseco pistons, H-beam rods)',tq:1,boost:2,lim:300,note:'Takes full boost, revs 300 higher'},{name:'4.9 stroker kit',tq:1.1,boost:2,lim:-200,note:'More torque everywhere, revs a little less'}],
          heads:[{name:'Stock 4.5 head',top:0,low:0,lim:0,note:'Smooth and strong low down'},{name:'Ported + mild cams',top:0.08,low:0.02,lim:300,note:'More top end'},{name:'Race head + big cams',top:0.16,low:0.07,lim:600,note:'Big top end, softer below 3,000'}]},
+  jz2:{blocks:[{name:'Stock 2JZ-GTE block',tq:1,boost:1.8,lim:0,note:'Strong from the factory, holds about 1.8 bar'},{name:'Forged (CP pistons, Carrillo rods)',tq:1,boost:2,lim:300,note:'Takes full boost, revs 300 higher'},{name:'3.4 stroker (HKS kit)',tq:1.13,boost:2,lim:-200,note:'More torque everywhere, revs a little less'}],
+         heads:[{name:'Stock 2JZ-GTE head',top:0,low:0,lim:0,note:'Smooth and strong low down'},{name:'1JZ VVTi head swap',top:0.1,low:0.03,lim:500,note:'The 1JZ head on the 2JZ block: breathes better up top and revs 500 higher'},{name:'Race head + HKS 272 cams',top:0.16,low:0.07,lim:600,note:'Big top end, softer below 3,500'}]},
+  rb25:{blocks:[{name:'Stock RB25 Neo block',tq:1,boost:1.3,lim:0,note:'Holds about 1.3 bar'},{name:'Forged (CP pistons, Spool rods)',tq:1,boost:2,lim:300,note:'Takes full boost, revs 300 higher'},{name:'RB25/30 (RB30 bottom end)',tq:1.15,boost:2,lim:-300,note:'3.0 litres: much more torque, revs a little less'}],
+         heads:[{name:'Stock RB25 Neo head',top:0,low:0,lim:0,note:'VCT and solid lifters, strong mid-range'},{name:'Ported + Tomei Procams',top:0.08,low:0.02,lim:300,note:'More top end'},{name:'Race head + HKS 272 cams',top:0.16,low:0.07,lim:600,note:'Big top end, softer below 3,500'}]},
   rb26:{blocks:[{name:'Stock RB26 block',tq:1,boost:1.4,lim:0,note:'Holds about 1.4 bar'},{name:'Forged (CP pistons, Carrillo rods)',tq:1,boost:2,lim:300,note:'Takes full boost, revs 300 higher'},{name:'RB28 stroker (HKS 2.8 kit)',tq:1.1,boost:2,lim:-200,note:'More torque everywhere, revs a little less'}],
          heads:[{name:'Stock RB26 head',top:0,low:0,lim:0,note:'Smooth and strong low down'},{name:'Ported + Tomei Procams',top:0.08,low:0.02,lim:300,note:'More top end'},{name:'Race head + HKS 272 cams',top:0.16,low:0.07,lim:600,note:'Big top end, softer below 3,500'}]}};
 const BLK=()=>{const B=BUILDS[save.engineType]||BUILDS.beams;return B.blocks[(save.blocks||{})[save.engineType]|0]||B.blocks[0]};
@@ -251,7 +257,7 @@ const curTurbo=()=>{const S=turboSet();return S[save.turbo]||S[Object.keys(S)[2]
 const effBoost=()=>Math.min(save.tune.boost,ECU().boostMax,BLK().boost);
 const fuelName=()=>ECU().e85?save.fuel:'pump';
 function applyDrive(){const E=ENG(),C=ECU();if(!turboSet()[save.turbo])save.turbo=Object.keys(turboSet())[2];
-  ENGINE.cyl=E.cyl;ENGINE.idle=E.idle;ENGINE.limiter=E.limiter+C.lim+BLK().lim+HEAD().lim;ENGINE.torque=E.tq;TQ=E.tq;tuneFD();P.limiter=ENGINE.limiter;P.idle=E.idle;P.gears=GB().g.slice()}
+  ENGINE.cyl=E.cyl;ENGINE.idle=E.idle;ENGINE.limiter=E.limiter+C.lim+BLK().lim+HEAD().lim+(ecuLocked()?0:(save.tune.ecuLim|0));ENGINE.torque=E.tq;TQ=E.tq;tuneFD();P.limiter=ENGINE.limiter;P.idle=E.idle;P.gears=GB().g.slice()}
 const TYRES={
   atr:{name:'Achilles ATR Sport 2',kind:'Drift',note:'Budget drift tyre. Slides easily, wears fast',muF:0.92,muR:0.85,B:0.9,wear:0.6},
   fed595:{name:'Federal 595 RS-PRO',kind:'Drift',note:'Smooth and predictable, medium wear',muF:0.98,muR:0.95,B:1,wear:0.4},
@@ -266,7 +272,13 @@ const TYRES={
   hard:{name:'Hard',kind:'',note:'Slides easily, less grip',muF:0.93,muR:0.88,B:0.9,wear:0.3,hide:true},medium:{name:'Medium',kind:'',note:'Balanced',muF:1,muR:1,B:1,wear:0.3,hide:true},soft:{name:'Soft',kind:'',note:'Lots of grip',muF:1.08,muR:1.1,B:1.1,wear:0.3,hide:true}};
 const FUEL={pump:{name:'Pump gas',k:0},e85:{name:'E85',k:0.15}};
 function fuelK(b){return (1+(FUEL[fuelName()]||FUEL.pump).k*b)*ECU().pw}
-function engNm(r,T,fuel){const b=boostLevel(r,T);return torque(r)*(0.5+0.5*b*T.peak*effBoost()/1.2)*(1+(FUEL[fuel||fuelName()]||FUEL.pump).k*b)*ECU().pw}
+const ECUMAP={knock:false};
+function ecuLocked(){return save.ecu==='stock'}
+function ecuK(r,fuel,b){if(ecuLocked())return 1;const T=save.tune,adv=T.ecuTiming||0,afr=T.ecuAfr??11.8,cam=T.ecuCam||0;fuel=fuel||fuelName();
+  let k=(1+0.012*adv)*(1-0.06*Math.abs(afr-11.8))*(1+cam*0.007*clamp((r-4300)/2500,-1,1));
+  const safe=(fuel==='e85'?7:3)-Math.max(0,effBoost()*(b??1)-1)*2.5,lean=Math.max(0,afr-12.3)*4,ex=adv+lean-safe;
+  if(ex>0){k*=Math.max(0.75,1-0.045*ex);ECUMAP.knock=true}return k}
+function engNm(r,T,fuel){const b=boostLevel(r,T);return torque(r)*(0.5+0.5*b*T.peak*effBoost()/1.2)*(1+(FUEL[fuel||fuelName()]||FUEL.pump).k*b)*ECU().pw*ecuK(r,fuel,b)}
 function boostLevel(rpm,T){const x=clamp((rpm-T.from)/(T.full-T.from),0,1),sm=x*x*(3-2*x);const top=1-T.fade*clamp((rpm-T.full)/(P.limiter-T.full),0,1);return sm*top+T.mid*Math.exp(-Math.pow((rpm-5000)/1000,2))*sm}
 let ARC_DIR=1,ARC_K=6,ARC_V=4,ARC_B=0.38,ARC_KICK=2.2;
 // physics styles: five for drift, five for touge. arc = drift hold assist (with its strengths), the rest scale grip, yaw, steering and smoothing
@@ -286,7 +298,7 @@ const PHYS={
     sim:{name:'Sim',note:'Raw physics, only the aids you set',arc:false,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0},
     orig:{name:'Original',note:'The very first handling from the first build',arc:false,orig:true,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0}}};
 const PH=()=>{const m=save.mode==='touge'?'touge':'drift',set=PHYS[m],k=m==='touge'?save.physT:save.physD;return set[k]||set[Object.keys(set)[0]]};
-const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55,springF:1,springR:1,damperF:1,damperR:1,heightF:0,heightR:0,camberF:-4,camberR:-1,tc:2,esc:1,launchRpm:4500,lsd:0.9,arbF:1,arbR:1,toeF:0,toeR:0.1,caster:6,bias:62,hbrake:1,fd:4.3,weightF:0};
+const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55,springF:1,springR:1,damperF:1,damperR:1,heightF:0,heightR:0,camberF:-4,camberR:-1,tc:2,esc:1,launchRpm:4500,ecuTiming:0,ecuAfr:11.8,ecuCam:0,ecuLim:0,ecuThr:1,ecuAL:0,lsd:0.9,arbF:1,arbR:1,toeF:0,toeR:0.1,caster:6,bias:62,hbrake:1,fd:4.3,weightF:0};
 const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',handling:'arcade',physD:'arcade',physT:'street',turbo:'gtx',tyre:'rt615k',fuel:'pump',mode:'drift',engineType:'beams',blocks:{},heads:{},ecu:'link',gearbox:'nismo6',launch:false,layout:{},tune:Object.assign({},TUNE_DEF)};
 function loadSave(d){try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){} if(d&&d.save)Object.assign(save,d.save);save.tune=Object.assign({},TUNE_DEF,save.tune||{});if(!save.layout||typeof save.layout!=='object')save.layout={};{const old={medium:'rt615k',hard:'kr20a',soft:'re71rs'};if(old[save.tyre])save.tyre=old[save.tyre]}if(save.handling==='sim'&&!localStorage.getItem('tl.physMigr')){save.physD='sim';try{localStorage.setItem('tl.physMigr','1')}catch(e){}}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
@@ -759,7 +771,7 @@ const fx2=(sx,sy,mu,Fz,B)=>{const s=Math.hypot(sx,sy);if(s<1e-6)return 0;return 
 function stepCar(c,dt){
   const m=P.m,g=9.81,L=P.a+P.b;
   const rev=c.gear<0;
-  let gas=rev?input.brake:input.gas, brake=rev?input.gas:input.brake;
+  let gas=rev?input.brake:input.gas, brake=rev?input.gas:input.brake;if(!ecuLocked()&&gas>0)gas=Math.pow(gas,1/(save.tune.ecuThr||1));
   const speed=Math.hypot(c.vx,c.vy);
   // steering: player input + self-aligning caster
   const vyF=c.vy+P.a*c.r;
@@ -783,6 +795,7 @@ function stepCar(c,dt){
   const clutch=input.hand||input.clutch||c.shiftT>0||lc;c.twoStep=Math.max(0,(c.twoStep||0)-dt);
   const TB=curTurbo();const boostT=gas*boostLevel(c.rpm,TB);
   c.boost+=clamp(boostT-c.boost,-4*dt,TB.spool*dt);
+  if(save.tune.ecuAL&&!ecuLocked()&&gas<0.2&&c.rpm>3000&&c.gear>0){c.boost=Math.max(c.boost,0.65*boostLevel(c.rpm,TB));if(c===car&&Math.random()<dt*7)AUD.pops(1)}
   let Td=0,thr=gas;
   if(clutch){
     if(c.shiftT>0){const tr=Math.abs(c.w*ratioOf(c.next)*60/TAU);c.rpm+=(Math.max(tr,P.idle)-c.rpm)*Math.min(1,dt*22);thr=0}
@@ -802,7 +815,7 @@ function stepCar(c,dt){
       if(tc){const lim=[0,0.22,0.13,0.07][tc],sl=(c.w*P.R-c.vx)/Math.max(Math.abs(c.vx),3);if(sl>lim){thr*=clamp(1-(sl-lim)*[0,3,5,8][tc],0.08,1);c.tcOn=0.15}}
       if(sc){const th=[0,0.2,0.13,0.08][sc],bb=Math.abs(Math.atan2(c.vy,Math.abs(c.vx)));if(bb>th){thr*=clamp(1-(bb-th)*[0,2,4,7][sc],0.1,1);c.scOn=0.15}}}
     c.rpm=rpmE;
-    const eng=torque(rpmE)*thr*(0.5+0.5*c.boost*TB.peak*effBoost()/1.2)*fuelK(c.boost)-(1-thr)*(22+rpmE*0.006)*clamp(Math.abs(c.w)/4,0,1)*sgn(c.w*ratio);
+    const eng=torque(rpmE)*thr*(0.5+0.5*c.boost*TB.peak*effBoost()/1.2)*fuelK(c.boost)*ecuK(rpmE,null,c.boost)-(1-thr)*(22+rpmE*0.006)*clamp(Math.abs(c.w)/4,0,1)*sgn(c.w*ratio);
     {const lk=ph.orig?1:(save.tune.lsd??0.9),turn=ph.orig?0:clamp(Math.abs(c.r)*2,0,1);Td=eng*ratio*P.eff*(1-(1-lk)*0.45*turn);if(thr>0.3&&speed>5)c.r+=sgn(c.r)*lk*thr*0.25*turn*dt}
   }
   c.thr=thr*(clutch?0.5:1);
@@ -1201,9 +1214,9 @@ function syncMenu(){
   document.body.classList.toggle('wheel',save.steer==='wheel');
   if($('tEnTilt'))$('tEnTilt').style.display=save.steer==='tilt'?'block':'none';
   if(typeof applyLayout==='function')applyLayout();
-  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['launchRpm','Launch control rpm',3000,6500,100,v=>v+' rpm'],['tc','Traction control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['esc','Stability control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['lsd','Diff lock',0,1,0.05,v=>v>=0.98?'Welded':Math.round(v*100)+'%'],['fd','Final drive',3.5,5,0.05,v=>v.toFixed(2)],['bias','Brake bias (front)',45,75,1,v=>v+'%'],['hbrake','Handbrake strength',0.4,2,0.05,v=>Math.round(v*100)+'%'],['weightF','Weight balance',-5,5,0.5,v=>(v>0?'+':'')+v+'% front'],['arbF','Front anti-roll bar',0,2,0.05,v=>Math.round(v*100)+'%'],['arbR','Rear anti-roll bar',0,2,0.05,v=>Math.round(v*100)+'%'],['toeF','Front toe',-1,1,0.05,v=>(v>0?'out ':v<0?'in ':'')+Math.abs(v).toFixed(2)+'°'],['toeR','Rear toe',-1,1,0.05,v=>(v>0?'in ':v<0?'out ':'')+Math.abs(v).toFixed(2)+'°'],['caster','Caster',3,10,0.5,v=>v+'°'],['steerSens','Steering sensitivity',0.4,2.5,0.05,v=>Math.round(v*100)+'%'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['springF','Front springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['springR','Rear springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperF','Front dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperR','Rear dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['heightF','Front ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['heightR','Rear ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['camberF','Front camber',-8,0,0.5,v=>v+'°'],['camberR','Rear camber',-4,1,0.5,v=>v+'°'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
+  const T=save.tune;const SL=[['grip','Rear grip',0.8,1.35,0.01,v=>v.toFixed(2)],['boost','Boost',0.5,2,0.1,v=>v.toFixed(1)+' bar'],['launchRpm','Launch control rpm',3000,6500,100,v=>v+' rpm'],['tc','Traction control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['esc','Stability control (touge)',0,3,1,v=>['Off','Low','Medium','High'][v]],['ecuTiming','ECU: ignition timing',-4,6,0.5,v=>(v>0?'+':'')+v+'° advance'],['ecuAfr','ECU: fuel (air-fuel ratio)',10.8,12.8,0.1,v=>v.toFixed(1)+(v<11.4?' rich':v>12.3?' lean':'')],['ecuCam','ECU: cam timing',-10,10,1,v=>v===0?'0°':(v>0?'+'+v+'° more top end':v+'° more low end')],['ecuLim','ECU: rev limit',-500,800,50,v=>(v>0?'+':'')+v+' rpm'],['ecuThr','ECU: throttle map',0.6,1.6,0.05,v=>v<0.95?'soft':v>1.05?'sharp':'normal'],['ecuAL','ECU: anti-lag',0,1,1,v=>v?'On':'Off'],['lsd','Diff lock',0,1,0.05,v=>v>=0.98?'Welded':Math.round(v*100)+'%'],['fd','Final drive',3.5,5,0.05,v=>v.toFixed(2)],['bias','Brake bias (front)',45,75,1,v=>v+'%'],['hbrake','Handbrake strength',0.4,2,0.05,v=>Math.round(v*100)+'%'],['weightF','Weight balance',-5,5,0.5,v=>(v>0?'+':'')+v+'% front'],['arbF','Front anti-roll bar',0,2,0.05,v=>Math.round(v*100)+'%'],['arbR','Rear anti-roll bar',0,2,0.05,v=>Math.round(v*100)+'%'],['toeF','Front toe',-1,1,0.05,v=>(v>0?'out ':v<0?'in ':'')+Math.abs(v).toFixed(2)+'°'],['toeR','Rear toe',-1,1,0.05,v=>(v>0?'in ':v<0?'out ':'')+Math.abs(v).toFixed(2)+'°'],['caster','Caster',3,10,0.5,v=>v+'°'],['steerSens','Steering sensitivity',0.4,2.5,0.05,v=>Math.round(v*100)+'%'],['lock','Steering lock',25,50,1,v=>v+'°'],['help','Counter-steer help',0,1.3,0.05,v=>Math.round(v/1.3*100)+'%'],['tiltSens','Tilt range',10,45,1,v=>v+'°'],['swing','Camera swing',0.05,1,0.05,v=>Math.round(v*100)+'%'],['psiF','Front tyres',18,45,1,v=>v+' psi'],['psiR','Rear tyres',18,45,1,v=>v+' psi'],['springF','Front springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['springR','Rear springs',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperF','Front dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['damperR','Rear dampers',0.5,2,0.05,v=>Math.round(v*100)+'%'],['heightF','Front ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['heightR','Rear ride height',-4,4,0.5,v=>(v>0?'+':'')+v+' cm'],['camberF','Front camber',-8,0,0.5,v=>v+'°'],['camberR','Rear camber',-4,1,0.5,v=>v+'°'],['camDist','Camera distance',0.55,1.4,0.05,v=>Math.round(v*100)+'%'],['smoke','Smoke amount',0,1.5,0.05,v=>Math.round(v*100)+'%']];
   $('sliders').innerHTML=SL.map(([k,l,a,b,st,f])=>`<label class="sl"><span>${l}</span><input type="range" id="tu_${k}" min="${a}" max="${b}" step="${st}" value="${T[k]}"><b id="tv_${k}">${f(+T[k])}</b></label>`).join('');
-  SL.forEach(([k,,,,,f])=>{$('tu_'+k).oninput=e=>{T[k]=+e.target.value;$('tv_'+k).textContent=f(T[k]);store();if(k==='boost')drawDyno()}});
+  SL.forEach(([k,,,,,f])=>{$('tu_'+k).oninput=e=>{T[k]=+e.target.value;$('tv_'+k).textContent=f(T[k]);store();if(k==='boost'||k.startsWith('ecu')){applyDrive();drawDyno()}}});
   $('flip').textContent=T.flip?'Tilt flipped':'Flip tilt direction';
   $('sw').innerHTML=COLORS.map((c,i)=>`<button aria-label="Colour ${i+1}" data-i="${i}" class="${i===save.color?'sel':''}" style="background:${c}"></button>`).join('');
 }
@@ -1223,7 +1236,7 @@ function drawDyno(){const cv=$('dyno');if(!cv)return;const g=cv.getContext('2d')
   const pk=(i)=>data.reduce((a,d)=>d[i]>a[i]?d:a);const pT=pk(1),pP=pk(2);
   g.fillStyle='#3fd8c8';g.textAlign='left';g.fillText('Torque '+Math.round(pT[1])+' Nm @ '+(pT[0]/1000).toFixed(1)+'k',L+4,18);
   g.fillStyle='#ff3d7f';g.textAlign='right';g.fillText('Power '+Math.round(pP[2])+' hp @ '+(pP[0]/1000).toFixed(1)+'k',R-4,18);
-  {let pp=0,pe=0;for(let r=r0;r<=r1;r+=100){pp=Math.max(pp,engNm(r,T,'pump')*r/7121);pe=Math.max(pe,engNm(r,T,'e85')*r/7121)}$('dnote').textContent=ENG().name+' with '+BLK().name.toLowerCase()+' and '+HEAD().name.toLowerCase()+', '+ECU().name+', limiter '+P.limiter+' rpm'+(effBoost()<save.tune.boost?' (boost held to '+effBoost()+' bar by the '+(ECU().boostMax<=BLK().boost?'ECU':'block')+')':'')+'. '+T.name+': '+T.note+' '+(fuelName()==='e85'?'E85 map: +'+Math.round(pe-pp)+' hp over pump gas (dashed line). ':'')+'Faint lines are the other turbos.'}}
+  {let pp=0,pe=0,kn=false;ECUMAP.knock=false;for(let r=r0;r<=r1;r+=100){pp=Math.max(pp,engNm(r,T,fuelName())*r/7121);kn=kn||ECUMAP.knock;pp=Math.max(pp,0);}pp=0;for(let r=r0;r<=r1;r+=100){pp=Math.max(pp,engNm(r,T,'pump')*r/7121);pe=Math.max(pe,engNm(r,T,'e85')*r/7121)}$('dnote').textContent=(ecuLocked()?'Stock ECU: the ECU tune sliders are locked. ':kn?'Knock! The ECU is pulling timing, so you lose power: less timing, richer fuel, less boost or E85 fixes it. ':'')+'Peak '+Math.round(Math.max(pp,fuelName()==='e85'?pe:0))+' hp. '+ENG().name+' with '+BLK().name.toLowerCase()+' and '+HEAD().name.toLowerCase()+', '+ECU().name+', limiter '+P.limiter+' rpm'+(effBoost()<save.tune.boost?' (boost held to '+effBoost()+' bar by the '+(ECU().boostMax<=BLK().boost?'ECU':'block')+')':'')+'. '+T.name+': '+T.note+' '+(fuelName()==='e85'?'E85 map: +'+Math.round(pe-pp)+' hp over pump gas (dashed line). ':'')+'Faint lines are the other turbos.'}}
 $('tEngT').onclick=()=>{const o=Object.keys(ENGINES);save.engineType=o[(o.indexOf(save.engineType)+1)%o.length];store();syncMenu();popMsg(ENG().name+': '+(ENG().note||(ENG().six?'twin-turbo straight six':'turbo four')),'')};
 $('tBlk').onclick=()=>{save.blocks=save.blocks||{};const e=save.engineType;save.blocks[e]=((save.blocks[e]|0)+1)%3;store();syncMenu();popMsg(BLK().name+': '+BLK().note,'')};
 $('tHead').onclick=()=>{save.heads=save.heads||{};const e=save.engineType;save.heads[e]=((save.heads[e]|0)+1)%3;store();syncMenu();popMsg(HEAD().name+': '+HEAD().note,'')};
@@ -1240,7 +1253,7 @@ $('tHand').onclick=()=>{const m=save.mode==='touge'?'touge':'drift',o=Object.key
 $('tAssist').onclick=()=>{save.assist=!save.assist;store();syncMenu()};
 $('tBox').onclick=()=>{save.manual=!save.manual;store();syncMenu()};
 $('tGfx').onclick=()=>{save.gfx=save.gfx==='fast'?'high':'fast';store();syncMenu();applyGfx()};
-$('tTrack').onclick=async()=>{const order=['compound','koppie','town','vrDown','vrUp'];const nx=order[(order.indexOf(save.track)+1)%order.length];const ok=await useTrack(nx);if(ok){save.track=nx;store();syncMenu();running=false;newRun();$('go').textContent='Drive'}};
+$('tTrack').onclick=async()=>{const order=['compound','koppie','town','vrDown','vrUp','ftTown','ftCBD','ftBergsig','ftMast','ftR355','ftN7'];const nx=order[(order.indexOf(save.track)+1)%order.length];const ok=await useTrack(nx);if(ok){save.track=nx;store();syncMenu();running=false;newRun();$('go').textContent='Drive'}};
 const ENGS=['real','scream','two','three','four','five','six','built','orig'];$('tEng').onclick=()=>{save.engine=ENGS[(ENGS.indexOf(save.engine)+1)%ENGS.length];store();syncMenu();if(AUD.ctx)AUD.loadEngine(save.engine)};
 $('tTruck').onclick=()=>{const o=['yours','s15','r34','gm15','lc76','built'];save.truck=o[(o.indexOf(save.truck)+1)%o.length];{const cf=CARS[save.truck];if(cf&&cf.engine){save.engineType=cf.engine;save.engine=cf.sound;if(AUD.ctx)AUD.loadEngine(save.engine);popMsg(cf.label+': '+ENGINES[cf.engine].short+' and its own engine sound','')}}store();syncMenu();buildPlayer();ensureTruckModel()};
 $('tEnTilt').onclick=()=>{AUD.init();enableTilt();setTimeout(()=>{if(TILT.on)popMsg('Tilt is on. Hold the phone level and tap the centre button to re-centre.','good')},1200)};
@@ -1286,9 +1299,12 @@ function updateCamera(dt){
 
 /* ---------------- custom track from a .glb file (Springbok track) ---------------- */
 const TRACKSPEC={springbok:{surf:['Road_Asphalt','Curb','Sidewalk','Ground'],road:['Road_Asphalt','Curb','Sidewalk'],solid:['Buildings','Barriers','PerimeterWall'],shadow:['Buildings','Barriers']},
-  vanrhyns:{ribbon:'Road_Asphalt',surf:['Road_Asphalt','Road_Shoulder','Terrain'],road:['Road_Asphalt'],solid:['GuardRails','StoneWalls','EndBarriers'],shadow:['GuardRails','StoneWalls','Trees','Rocks']}};
+  vanrhyns:{ribbon:'Road_Asphalt',surf:['Road_Asphalt','Road_Shoulder','Terrain'],road:['Road_Asphalt'],solid:['GuardRails','StoneWalls','EndBarriers'],shadow:['GuardRails','StoneWalls','Trees','Rocks']},
+  fulltown:{surf:['Road_Asphalt','Road_Gravel','Kerb','Sidewalk','Terrain','Verge','Bridge'],nosurf:['Terrain_Far'],main:['Road_Asphalt','Road_Gravel','Bridge'],route:true,road:['Road_Asphalt','Road_Gravel','Kerb','Sidewalk','Bridge'],solid:['Buildings','GuardRails','EndBarriers'],shadow:['Buildings','Trees']}};
 const TRACKS={koppie:{file:'springbok.glb',spec:'springbok',line:'KoppieLoop',label:'Springbok: Koppie'},town:{file:'springbok.glb',spec:'springbok',line:'TownLoop',label:'Springbok: Town'},
-  vrDown:{file:'vanrhyns.glb',spec:'vanrhyns',line:'Downhill',open:true,label:'Van Rhyns Pass: down'},vrUp:{file:'vanrhyns.glb',spec:'vanrhyns',line:'Downhill',open:true,rev:true,label:'Van Rhyns Pass: up'}};
+  vrDown:{file:'vanrhyns.glb',spec:'vanrhyns',line:'Downhill',open:true,label:'Van Rhyns Pass: down'},vrUp:{file:'vanrhyns.glb',spec:'vanrhyns',line:'Downhill',open:true,rev:true,label:'Van Rhyns Pass: up'},
+  ftTown:{file:'fulltown.glb',spec:'fulltown',line:'Town_Tour',open:true,label:'Springbok full town: Town tour'},ftCBD:{file:'fulltown.glb',spec:'fulltown',line:'CBD_Loop',label:'Springbok full town: CBD loop'},ftBergsig:{file:'fulltown.glb',spec:'fulltown',line:'Bergsig_Loop',label:'Springbok full town: Bergsig loop'},
+  ftMast:{file:'fulltown.glb',spec:'fulltown',line:'Mast_HillClimb',open:true,label:'Springbok full town: Mast hill climb'},ftR355:{file:'fulltown.glb',spec:'fulltown',line:'R355_Pass',open:true,label:'Springbok full town: R355 pass'},ftN7:{file:'fulltown.glb',spec:'fulltown',line:'N7_Sprint',open:true,label:'Springbok full town: N7 sprint'}};
 const TRK={files:{},open:false,glb:false,loaded:null,group:null,surf:null,segs:null,lines:{},spawn:null};
 function makeGrid(cell){return{cell,m:new Map(),key(x,z){return((Math.floor(x/cell)+5000)*20000)+(Math.floor(z/cell)+5000)},add(x0,z0,x1,z1,id){const c=this.cell;for(let gx=Math.floor(x0/c);gx<=Math.floor(x1/c);gx++)for(let gz=Math.floor(z0/c);gz<=Math.floor(z1/c);gz++){const k=(gx+5000)*20000+(gz+5000);let a=this.m.get(k);if(!a){a=[];this.m.set(k,a)}a.push(id)}},get(x,z){return this.m.get(this.key(x,z))}}}
 async function loadGLBTrack(url,onProgress,spec){spec=spec||TRACKSPEC.springbok;
@@ -1317,7 +1333,7 @@ async function loadGLBTrack(url,onProgress,spec){spec=spec||TRACKSPEC.springbok;
       const mesh=new THREE.Mesh(g,mats[pr.material]||toon('#888'));mesh.receiveShadow=true;mesh.castShadow=pre(name,spec.shadow);group.add(mesh);
       const nT=I?I.length/3:P.length/9;const vi=k=>I?I[k]:k;
       if(spec.ribbon&&name.startsWith(spec.ribbon)&&P.length%6===0){const M=[];for(let k=0;k<P.length;k+=6)M.push([(P[k]+P[k+3])/2,(P[k+2]+P[k+5])/2]);ribbon.push([name,M])}
-      if(pre(name,spec.surf))for(let t=0;t<nT;t++){surfTris.push(P,vi(t*3),vi(t*3+1),vi(t*3+2),pre(name,spec.road)?1:0)}
+      if(pre(name,spec.surf)&&!(spec.nosurf&&pre(name,spec.nosurf)))for(let t=0;t<nT;t++){surfTris.push(P,vi(t*3),vi(t*3+1),vi(t*3+2),pre(name,spec.road)?(spec.main&&pre(name,spec.main)?2:1):0)}
       if(pre(name,spec.solid))for(let t=0;t<nT;t++){const a=vi(t*3)*3,b=vi(t*3+1)*3,c=vi(t*3+2)*3;
         const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],wx=P[c]-P[a],wy=P[c+1]-P[a+1],wz=P[c+2]-P[a+2];
         const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,nl=Math.hypot(nx,ny,nz)||1;if(Math.abs(ny/nl)>0.35)continue;
@@ -1340,7 +1356,7 @@ const HQ={y:0,road:false};
 function heightAt(x,z){const L=TRK.loaded;if(!L)return null;const ids=L.sg.get(x,z);if(!ids)return null;let best=-1e9,road=false;let bestR=-1e9;
   for(const id of ids){const t=L.ST[id];const x1=t[0],z1=t[2],x2=t[3],z2=t[5],x3=t[6],z3=t[8];const d=(z2-z3)*(x1-x3)+(x3-x2)*(z1-z3);if(Math.abs(d)<1e-9)continue;
     const l1=((z2-z3)*(x-x3)+(x3-x2)*(z-z3))/d,l2=((z3-z1)*(x-x3)+(x1-x3)*(z-z3))/d,l3=1-l1-l2;if(l1<-1e-4||l2<-1e-4||l3<-1e-4)continue;
-    const y=l1*t[1]+l2*t[4]+l3*t[7];if(y>best){best=y;road=t[9]===1}if(t[9]===1&&y>bestR)bestR=y}
+    const y=l1*t[1]+l2*t[4]+l3*t[7];if(y>best){best=y;road=t[9]>=1}if(t[9]>=1&&y>bestR)bestR=y}
   if(best<-1e8)return null;if(bestR>-1e8&&best-bestR<0.8){best=bestR;road=true}HQ.y=best;HQ.road=road;return HQ}
 function collideSolid(c){
   const L=TRK.loaded;if(!L)return 0;let hit=0;const s=Math.sin(c.th),co=Math.cos(c.th);
@@ -1350,6 +1366,33 @@ function collideSolid(c){
       const nx=dx/d,nz=dz/d,push=r-d;c.x+=nx*push;c.z+=nz*push;cx+=nx*push;cz+=nz*push;
       let wx=c.vx*s+c.vy*co,wz=c.vx*co-c.vy*s;const vn=wx*nx+wz*nz;if(vn<0){wx-=nx*vn*1.3;wz-=nz*vn*1.3;const f=1-Math.min(0.35,-vn*0.03);wx*=f;wz*=f;c.vx=wx*s+wz*co;c.vy=wx*co-wz*s;c.r*=0.7;hit=Math.max(hit,-vn)}}}
   return hit}
+// follow the real streets between checkpoints: a road grid, centre-seeking A*, then smoothing
+function routeFromCheckpoints(cps,open){const L=TRK.loaded;const C=2;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of cps){x0=Math.min(x0,p[0]);z0=Math.min(z0,p[1]);x1=Math.max(x1,p[0]);z1=Math.max(z1,p[1])}
+  x0-=200;z0-=200;x1+=200;z1+=200;const W=Math.ceil((x1-x0)/C),H=Math.ceil((z1-z0)/C);if(W*H>9e6)return null;const G=new Uint8Array(W*H);
+  for(const t of L.ST){if(t[9]!==2)continue;const ax=(t[0]-x0)/C,az=(t[2]-z0)/C,bx=(t[3]-x0)/C,bz=(t[5]-z0)/C,cx=(t[6]-x0)/C,cz=(t[8]-z0)/C;
+    const mnx=Math.max(0,Math.floor(Math.min(ax,bx,cx))),mxx=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),mnz=Math.max(0,Math.floor(Math.min(az,bz,cz))),mxz=Math.min(H-1,Math.ceil(Math.max(az,bz,cz)));
+    const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-9)continue;
+    for(let gz=mnz;gz<=mxz;gz++)for(let gx=mnx;gx<=mxx;gx++){const px=gx+0.5,pz=gz+0.5;const l1=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/d,l2=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/d;if(l1>=-0.25&&l2>=-0.25&&l1+l2<=1.25)G[gz*W+gx]=1}}
+  // distance to the road edge (chamfer), for staying central
+  const D=new Float32Array(W*H);for(let i=0;i<W*H;i++)D[i]=G[i]?1e6:0;
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const i=z*W+x;if(!G[i])continue;let v=D[i];if(x>0)v=Math.min(v,D[i-1]+1);if(z>0)v=Math.min(v,D[i-W]+1);if(x>0&&z>0)v=Math.min(v,D[i-W-1]+1.41);if(x<W-1&&z>0)v=Math.min(v,D[i-W+1]+1.41);D[i]=v}
+  for(let z=H-1;z>=0;z--)for(let x=W-1;x>=0;x--){const i=z*W+x;if(!G[i])continue;let v=D[i];if(x<W-1)v=Math.min(v,D[i+1]+1);if(z<H-1)v=Math.min(v,D[i+W]+1);if(x<W-1&&z<H-1)v=Math.min(v,D[i+W+1]+1.41);if(x>0&&z<H-1)v=Math.min(v,D[i+W-1]+1.41);D[i]=v}
+  const snap=(px,pz)=>{let gx=Math.round((px-x0)/C-0.5),gz=Math.round((pz-z0)/C-0.5);let best=-1,bd=1e9;for(let r=0;r<20&&best<0;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=W||z>=H)continue;const i=z*W+x;if(G[i]&&dx*dx+dz*dz<bd){bd=dx*dx+dz*dz;best=i}}return best};
+  const NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.41],[1,-1,1.41],[-1,1,1.41],[-1,-1,1.41]];
+  const g=new Float32Array(W*H),from=new Int32Array(W*H),seen=new Uint32Array(W*H);let stamp=0;
+  const astar=(s,e)=>{stamp++;const ex=e%W,ez=(e/W)|0;const heap=[];const push=(i,f)=>{heap.push([f,i]);let k=heap.length-1;while(k>0){const pk=(k-1)>>1;if(heap[pk][0]<=heap[k][0])break;[heap[pk],heap[k]]=[heap[k],heap[pk]];k=pk}};
+    const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m}}return top};
+    g[s]=0;from[s]=-1;seen[s]=stamp;push(s,0);let n=0;
+    while(heap.length&&n<3e6){n++;const [,i]=pop();if(i===e)break;const x=i%W,z=(i/W)|0;
+      for(const [dx,dz,c] of NB){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=W||nz>=H)continue;const j=nz*W+nx;if(!G[j])continue;const cost=g[i]+c*(1+3/(1+D[j]));if(seen[j]===stamp&&g[j]<=cost)continue;seen[j]=stamp;g[j]=cost;from[j]=i;push(j,cost+Math.hypot(nx-ex,nz-ez))}}
+    if(seen[e]!==stamp)return null;const path=[];for(let i=e;i>=0;i=from[i]){path.push(i);if(i===s)break}return path.reverse()};
+  const idx=cps.map(p=>snap(p[0],p[1]));if(idx.some(i=>i<0))return null;let cells=[];
+  const n=open?idx.length-1:idx.length;for(let k=0;k<n;k++){const a=idx[k],b=idx[(k+1)%idx.length];if(a===b)continue;const pth=astar(a,b);if(!pth)return null;if(cells.length)pth.shift();cells=cells.concat(pth)}
+  let pts=cells.map(i=>[x0+(i%W+0.5)*C,z0+(((i/W)|0)+0.5)*C]);if(!open&&pts.length>2)pts.pop();
+  for(let k=0;k<6;k++)pts=pts.map((p,i)=>{if(open&&(i===0||i===pts.length-1))return p;const a=pts[(i-1+pts.length)%pts.length],b=pts[(i+1)%pts.length];return[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4]});
+  const out=[pts[0]];for(let i=1;i<pts.length+(open?0:1);i++){const b=pts[i%pts.length];let cur=out[out.length-1];let rem=Math.hypot(b[0]-cur[0],b[1]-cur[1]);while(rem>=2){const t=2/rem;cur=[cur[0]+(b[0]-cur[0])*t,cur[1]+(b[1]-cur[1])*t];out.push(cur);rem=Math.hypot(b[0]-cur[0],b[1]-cur[1])}}
+  if(!open&&out.length>2){const a=out[0],b=out[out.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])<1)out.pop()}
+  return out.length>20?out:null}
 function lineFromCheckpoints(cps,open){
   // smooth closed curve through the checkpoints, then pull every point onto the asphalt
   const cv=new THREE.CatmullRomCurve3(cps.map(p=>new THREE.Vector3(p[0],0,p[1])),!open,'centripetal');const L0=cv.getLength();
@@ -1376,11 +1419,11 @@ async function useTrack(id){
   for(const f in TRK.files)TRK.files[f].group.visible=false;
   TRK.loaded=L;TRK.glb=true;TRK.open=!!D.open;L.group.visible=true;PROC.forEach(o=>o.visible=false);
   let pts=null;
-  if(D.open&&L.rib&&L.rib.length>50){const near=p=>{let bi=0,bd=1e18;L.rib.forEach((q,i)=>{const d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;bi=i}});return bi};
+  if(D.open&&!TRACKSPEC[D.spec].nosurf&&L.rib&&L.rib.length>50){const near=p=>{let bi=0,bd=1e18;L.rib.forEach((q,i)=>{const d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;bi=i}});return bi};
     let a=near(cps[0]),b=near(cps[cps.length-1]);let seg=a<b?L.rib.slice(a,b+1):L.rib.slice(b,a+1).reverse();
     pts=[seg[0]];for(let i=1;i<seg.length;i++){let cur=pts[pts.length-1];const q=seg[i];let rem=Math.hypot(q[0]-cur[0],q[1]-cur[1]);while(rem>=2){const t=2/rem;cur=[cur[0]+(q[0]-cur[0])*t,cur[1]+(q[1]-cur[1])*t];pts.push(cur);rem=Math.hypot(q[0]-cur[0],q[1]-cur[1])}}
     for(let k=0;k<2;k++)pts=pts.map((p,i)=>i===0||i===pts.length-1?p:[(pts[i-1][0]+p[0]*2+pts[i+1][0])/4,(pts[i-1][1]+p[1]*2+pts[i+1][1])/4])}
-  setLine(pts||lineFromCheckpoints(cps,D.open),D.open);buildAI(1.5,save.mode==='touge'?40:24);
+  setLine(pts||(TRACKSPEC[D.spec].route&&routeFromCheckpoints(cps,D.open))||lineFromCheckpoints(cps,D.open),D.open);buildAI(1.5,save.mode==='touge'?40:24);
   const h=heightAt(PX[0],PZ[0]);
   if(D.open)Object.assign(GAR,{x:PX[3]-TX[3]*0,z:PZ[3],th:TH[3],y:h?h.y:0});
   else Object.assign(GAR,{x:PX[0]+NX[0]*5,z:PZ[0]+NZ[0]*5,th:TH[0]+0.6,y:h?h.y:0});
