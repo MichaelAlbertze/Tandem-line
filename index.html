@@ -273,13 +273,15 @@ const PHYS={
     floaty:{name:'Floaty',note:'Big lazy angle, slow and smooth, very forgiving',arc:true,K:9,V:6,B:0.46,kick:3,bt:0.66,gripR:0.93,gripF:1.1,iz:1.3,caster:1.25,steer:4.5,smooth:1.3},
     easy:{name:'Easy',note:'Strongest help: kicks in on its own, steering mostly aims the car',arc:true,K:12,V:8,B:0.42,kick:3.4,bt:0.55,gripR:0.96,gripF:1.12,iz:1.1,caster:1.4,steer:5.5,smooth:1.5},
     pro:{name:'Pro',note:'Light help, grippy and quick, you do most of the work',arc:true,K:4.5,V:1.4,B:0.2,kick:1.4,bt:0.45,gripR:1.05,gripF:1.12,iz:0.92,caster:1,steer:7,smooth:0.6},
-    sim:{name:'Sim',note:'No help at all, raw physics',arc:false,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0}},
+    sim:{name:'Sim',note:'No help at all, raw physics',arc:false,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0},
+    orig:{name:'Original',note:'The very first handling from the first build',arc:false,orig:true,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0}},
   touge:{
     street:{name:'Street',note:'Road car feel, a little steering help',arc:false,gripR:1.02,gripF:1.03,iz:1,caster:1.15,steer:5.5,smooth:1},
     race:{name:'Race grip',note:'Slick-like grip, sharp turn-in',arc:false,gripR:1.14,gripF:1.16,iz:0.9,caster:1,steer:7.5,smooth:0.7},
     arcadeGrip:{name:'Arcade grip',note:'Very stable, car tucks into corners for you',arc:false,gripR:1.1,gripF:1.12,iz:1.15,caster:1.2,steer:6,smooth:1.4,yawHelp:true},
     loose:{name:'Loose',note:'Light rear, slides out if you push',arc:false,gripR:0.9,gripF:1.02,iz:0.95,caster:1,steer:6,smooth:1},
-    sim:{name:'Sim',note:'Raw physics, only the aids you set',arc:false,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0}}};
+    sim:{name:'Sim',note:'Raw physics, only the aids you set',arc:false,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0},
+    orig:{name:'Original',note:'The very first handling from the first build',arc:false,orig:true,gripR:1,gripF:1,iz:1,caster:1,steer:5.5,smooth:0}}};
 const PH=()=>{const m=save.mode==='touge'?'touge':'drift',set=PHYS[m],k=m==='touge'?save.physT:save.physD;return set[k]||set[Object.keys(set)[0]]};
 const TUNE_DEF={grip:1.09,boost:1.2,lock:38,help:0.95,steerSens:1,tiltSens:24,flip:false,swing:0.85,psiF:30,psiR:38,camDist:0.8,smoke:0.55,springF:1,springR:1,damperF:1,damperR:1,heightF:0,heightR:0,camberF:-4,camberR:-1,tc:2,esc:1,launchRpm:4500,lsd:0.9,arbF:1,arbR:1,toeF:0,toeR:0.1,caster:6,bias:62,hbrake:1,fd:4.3,weightF:0};
 const save={best:0,color:0,assist:true,manual:false,sound:true,tilt:true,steer:(window.self!==window.top?'wheel':'tilt'),clutch:false,gfx:'high',truck:'yours',track:'compound',engine:'real',handling:'arcade',physD:'arcade',physT:'street',turbo:'gtx',tyre:'rt615k',fuel:'pump',mode:'drift',engineType:'beams',blocks:{},heads:{},ecu:'link',gearbox:'nismo6',launch:false,layout:{},tune:Object.assign({},TUNE_DEF)};
@@ -764,13 +766,13 @@ function stepCar(c,dt){
   const ph=PH(),ARC=!!ph.arc;if(ARC){ARC_K=ph.K;ARC_V=ph.V;ARC_B=ph.B;ARC_KICK=ph.kick}
   // in Arcade a held slide gets a built-in bit of steering into it, so a centred wheel or phone holds a mid angle
   const stIn=clamp(input.steer+(ARC&&c.dSide?-c.dSide*ARC_DIR*ARC_B:0),-1,1);const sIn=stIn*lock;
-  const caster=save.tune.help*ph.caster*(save.tune.caster||6)/6;
+  const caster=save.tune.help*ph.caster*(ph.orig?1:(save.tune.caster||6)/6);
   const lockR=save.tune.lock*Math.PI/180;P.maxSteer=lockR;
   let target=sIn*P.maxSteer+(1-Math.abs(stIn)*0.9)*caster*clamp(betaF,-P.maxSteer,P.maxSteer)*(speed>2.5?1:0);
   target=clamp(target,-P.maxSteer,P.maxSteer);
-  {const sr=ph.steer*(1+(save.tune.toeF||0)*0.25);c.steer+=clamp(target-c.steer,-sr*dt,sr*dt)}
+  {const sr=ph.steer*(ph.orig?1:1+(save.tune.toeF||0)*0.25);c.steer+=clamp(target-c.steer,-sr*dt,sr*dt)}
   // loads
-  const hC=P.h+(save.tune.heightF+save.tune.heightR)*0.005;const wF=(save.tune.weightF||0)/100;const FzF=clamp(m*g*(P.b/L+wF)-m*c.ax*hC/L,0.2*m*g,m*g),FzR=clamp(m*g*(P.a/L-wF)+m*c.ax*hC/L,0.2*m*g,m*g);
+  const hC=P.h+(save.tune.heightF+save.tune.heightR)*0.005;const wF=ph.orig?0:(save.tune.weightF||0)/100;const FzF=clamp(m*g*(P.b/L+wF)-m*c.ax*hC/L,0.2*m*g,m*g),FzR=clamp(m*g*(P.a/L-wF)+m*c.ax*hC/L,0.2*m*g,m*g);
   // drivetrain
   const ratio=ratioOf(c.gear);
   const lc=save.launch&&ECU().launch&&speed<2&&gas>0.6&&c.gear===1&&(input.brake>0.3||input.hand);
@@ -797,7 +799,7 @@ function stepCar(c,dt){
       if(sc){const th=[0,0.2,0.13,0.08][sc],bb=Math.abs(Math.atan2(c.vy,Math.abs(c.vx)));if(bb>th){thr*=clamp(1-(bb-th)*[0,2,4,7][sc],0.1,1);c.scOn=0.15}}}
     c.rpm=rpmE;
     const eng=torque(rpmE)*thr*(0.5+0.5*c.boost*TB.peak*effBoost()/1.2)*fuelK(c.boost)-(1-thr)*(22+rpmE*0.006)*clamp(Math.abs(c.w)/4,0,1)*sgn(c.w*ratio);
-    {const lk=save.tune.lsd??0.9,turn=clamp(Math.abs(c.r)*2,0,1);Td=eng*ratio*P.eff*(1-(1-lk)*0.45*turn);if(thr>0.3&&speed>5)c.r+=sgn(c.r)*lk*thr*0.25*turn*dt}
+    {const lk=ph.orig?1:(save.tune.lsd??0.9),turn=ph.orig?0:clamp(Math.abs(c.r)*2,0,1);Td=eng*ratio*P.eff*(1-(1-lk)*0.45*turn);if(thr>0.3&&speed>5)c.r+=sgn(c.r)*lk*thr*0.25*turn*dt}
   }
   c.thr=thr*(clutch?0.5:1);
   const Ieff=P.Iw+(clutch?0:P.Ie*ratio*ratio);
@@ -807,11 +809,11 @@ function stepCar(c,dt){
   const sx=(c.w*P.R-c.vx)/vden,sy=vyR/vden;
   const sR=Math.hypot(sx,sy);c.wear=Math.min(0.15,(c.wear||0)+Math.min(sR,1.5)*Math.abs(c.vx)*dt*(TYRES[save.tyre]||TYRES.medium).wear*0.00015);const wearK=1-(c.wear||0);
   let FxR=0,FyR=0;
-  const T_=save.tune,TY=TYRES[save.tyre]||TYRES.medium;
+  const T_=save.tune,TY=ph.orig?{muR:1,muF:1,B:1}:(TYRES[save.tyre]||TYRES.medium);
   // suspension: the stiffer end takes more of the cornering load transfer and loses grip; camber has a sweet spot
   const rsF=T_.springF+(T_.arbF??1)*0.7,rsR=T_.springR+(T_.arbR??1)*0.7;const shF=rsF/(rsF+rsR),lat=Math.min(Math.abs(c.ay)/9.81,1.3);
-  const susF=(1-0.14*(shF-0.5)*2*lat)*(1-0.006*Math.pow(T_.camberF+4,2)),susR=(1+0.14*(shF-0.5)*2*lat)*(1-0.01*Math.pow(T_.camberR+1,2));
-  const muR=T_.grip*psiMu(T_.psiR)*TY.muR*susR*ph.gripR*(1+0.04*(T_.toeR||0)),BR=psiB(T_.psiR)*TY.B,muF=P.muF*psiMu(T_.psiF)*TY.muF*susF*ph.gripF,BF=psiB(T_.psiF)*TY.B;
+  const susF=ph.orig?1:(1-0.14*(shF-0.5)*2*lat)*(1-0.006*Math.pow(T_.camberF+4,2)),susR=ph.orig?1:(1+0.14*(shF-0.5)*2*lat)*(1-0.01*Math.pow(T_.camberR+1,2));
+  const muR=T_.grip*psiMu(T_.psiR)*TY.muR*susR*ph.gripR*(ph.orig?1:1+0.04*(T_.toeR||0)),BR=psiB(T_.psiR)*TY.B,muF=P.muF*psiMu(T_.psiF)*TY.muF*susF*ph.gripF,BF=psiB(T_.psiF)*TY.B;
   if(sR>1e-6){const F=muR*wearK*FzR*MF(sR,BR);FxR=F*sx/sR;FyR=-F*sy/sR}
   // implicit wheel update
   const dF=(fx2(sx+0.002,sy,muR,FzR,BR)-FxR)/0.002*(P.R/vden);
