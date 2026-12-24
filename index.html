@@ -150,7 +150,7 @@ h1 i{font-style:normal;color:var(--hot)}
   <div class="card">
     <div>
       <h1>Tandem<i>Line</i></h1>
-      <div class="sub">Version 0.17 &middot; drift, touge and tuning</div>
+      <div class="sub">Version 0.18 &middot; drift, touge and tuning</div>
       <ul class="how">
         <li>Hold <b>Gas</b> into a corner and tap a direction to kick the tail out.</li>
         <li>Feather <b>Gas</b> to hold the angle. Tap <b>E-brake</b> to start a slide or fix one.</li>
@@ -974,7 +974,7 @@ const AUD={ctx:null,ready:false,
     const eg=ctx.createGain();eg.gain.value=0;this.eg=eg;
     const pk=ctx.createBiquadFilter();pk.type='peaking';pk.frequency.value=170;pk.Q.value=0.9;pk.gain.value=3;
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;lp.Q.value=0.5;this.lp=lp;
-    pk.connect(lp);lp.connect(eg);eg.connect(master);this.engIn=pk;
+    pk.connect(lp);lp.connect(eg);eg.connect(master);this.engIn=pk;this.pk=pk;
     const cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(x*1.6)/Math.tanh(1.6)}
     this.loadEngine(save.engine||'real');
     // intake / induction roar
@@ -1016,10 +1016,11 @@ const AUD={ctx:null,ready:false,
   },
   burst(f,q,peak,dur,type,delay){const c=this.ctx;if(!c)return;const t=c.currentTime+(delay||0);const s=c.createBufferSource();s.buffer=this.nb;const b=c.createBiquadFilter();b.type=type||'bandpass';b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(b);b.connect(g);g.connect(this.master);s.start(t,Math.random()*1.5);s.stop(t+dur+0.05)},
   thump(f,peak,dur,delay){const c=this.ctx;if(!c)return;const t=c.currentTime+(delay||0);const o=c.createOscillator();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*0.5,t+dur);const g=c.createGain();g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+0.05)},
-  bov(str){if(!this.ready)return;this.burst(2600,0.7,0.16*str,0.3,'bandpass');for(let i=0;i<7;i++)this.burst(1100+i*40,1.6,0.2*str*(1-i*0.11),0.05,'bandpass',0.04+i*0.048)},
-  pops(n){flameT=Math.max(flameT,0.1+0.06*(n||4));if(!this.ready)return;n=n||(3+Math.random()*4|0);let d=0.03;for(let i=0;i<n;i++){d+=0.04+Math.random()*0.1;this.burst(900+Math.random()*900,0.8,0.5,0.04,'lowpass',d);this.burst(3000,0.6,0.18,0.025,'highpass',d);this.thump(95,0.45,0.05,d)}},
+  pure(){return save.engine==='six'},
+  bov(str){if(!this.ready||this.pure())return;this.burst(2600,0.7,0.16*str,0.3,'bandpass');for(let i=0;i<7;i++)this.burst(1100+i*40,1.6,0.2*str*(1-i*0.11),0.05,'bandpass',0.04+i*0.048)},
+  pops(n){flameT=Math.max(flameT,0.1+0.06*(n||4));if(!this.ready||this.pure())return;n=n||(3+Math.random()*4|0);let d=0.03;for(let i=0;i<n;i++){d+=0.04+Math.random()*0.1;this.burst(900+Math.random()*900,0.8,0.5,0.04,'lowpass',d);this.burst(3000,0.6,0.18,0.025,'highpass',d);this.thump(95,0.45,0.05,d)}},
   hit(str){if(!this.ready)return;this.burst(260,0.7,clamp(0.25+str*0.05,0.25,0.9),0.22,'lowpass');this.thump(60,clamp(str*0.08,0.2,0.7),0.18)},
-  shiftBlip(down){if(!this.ready)return;this.burst(down?900:1800,2,0.06,0.05,'bandpass')},
+  shiftBlip(down){if(!this.ready||this.pure())return;this.burst(down?900:1800,2,0.06,0.05,'bandpass')},
   update(c,dt){
     if(!this.ready)return;const ctx=this.ctx,t=ctx.currentTime;
     const rpm=c.rpm,L=clamp(c.thr,0,1);
@@ -1034,12 +1035,12 @@ const AUD={ctx:null,ready:false,
         if(on){this.eg.gain.cancelScheduledValues(t);this.eg.gain.setTargetAtTime(0.18,t,0.02)}else this.eg.gain.setTargetAtTime(0.55+0.45*(rpm/P.limiter)+0.15*L,t,0.02)}
       else if(c.cut>0&&c.rpm>P.limiter-400){this.eg.gain.cancelScheduledValues(t);this.eg.gain.setTargetAtTime(0.12,t,0.004)}
       else this.eg.gain.setTargetAtTime(0.55+0.45*(rpm/P.limiter)+0.15*L,t,c.cut>0?0.004:0.02);
-      this.lp.frequency.setTargetAtTime(3500+L*7000+rpm*0.4,t,0.04);
+      const PU=this.pure();this.pk.gain.setTargetAtTime(PU?0:3,t,0.05);this.lp.frequency.setTargetAtTime(PU?20000:3500+L*7000+rpm*0.4,t,0.04);
     }
-    this.bpI.frequency.setTargetAtTime(300+rpm*0.16,t,0.05);this.gI.gain.setTargetAtTime(L*0.03*(rpm/P.limiter),t,0.05);
+    this.bpI.frequency.setTargetAtTime(300+rpm*0.16,t,0.05);this.gI.gain.setTargetAtTime(this.pure()?0:L*0.03*(rpm/P.limiter),t,0.05);
     if(L<0.1&&rpm>3800&&c.gear!==0&&Math.random()<dt*5)this.pops(1);
     if(c.hitLim){c.hitLim=false;if(Math.random()<0.55)this.pops(1)}
-    this.oT.frequency.setTargetAtTime(1800+c.boost*6000,t,0.05);this.gT.gain.setTargetAtTime(c.boost*c.boost*0.022*(0.5+effBoost()/1.6),t,0.05);
+    this.oT.frequency.setTargetAtTime(1800+c.boost*6000,t,0.05);this.gT.gain.setTargetAtTime(this.pure()?0:c.boost*c.boost*0.022*(0.5+effBoost()/1.6),t,0.05);
     const sq=clamp((c.slipR-2.5)/10,0,1)*clamp(Math.hypot(c.vx,c.vy)/6,0,1)+clamp((c.slipF-4)/12,0,0.5);
     this.gS.gain.setTargetAtTime(Math.min(sq,1)*0.075,t,0.05);
     this.b2.frequency.setTargetAtTime(1500+clamp(Math.abs(c.vx),0,40)*8,t,0.1);
@@ -1191,7 +1192,7 @@ function syncMenu(){
   $('tSnd').textContent=save.sound?'On':'Off';$('tSnd').classList.toggle('on',save.sound);
   document.body.classList.toggle('manual',save.manual);
   $('tTruck').textContent=(CARS[save.truck]||CARS.yours).label;$('tTruck').classList.toggle('on',save.truck!=='built');
-  $('tEng').textContent={real:'Mix (both clips)',scream:'Sr20 scream',two:'Second clip',three:'Third clip',four:'GT-R dyno clip',five:'Beams clip',six:'4.5 EFI clip',built:'Built',orig:'First built'}[save.engine]||'Mix (both clips)';$('tEng').classList.toggle('on',save.engine!=='built'&&save.engine!=='orig');
+  $('tEng').textContent={real:'Mix (both clips)',scream:'Sr20 scream',two:'Second clip',three:'Third clip',four:'GT-R dyno clip',five:'Beams clip',six:'4.5 EFI clip (only your recording)',built:'Built',orig:'First built'}[save.engine]||'Mix (both clips)';$('tEng').classList.toggle('on',save.engine!=='built'&&save.engine!=='orig');
   $('tTrack').textContent=save.track==='compound'?'Compound':(TRACKS[save.track]||{label:'Compound'}).label;
   $('tMode').textContent=save.mode==='touge'?'Touge (grip)':'Drift';$('tFuel').textContent=(FUEL[save.fuel]||FUEL.pump).name+(save.fuel==='e85'&&!ECU().e85?' (needs ECU)':'');$('tFuel').classList.toggle('on',fuelName()==='e85');
   $('tGfx').textContent=save.gfx==='fast'?'Fast':'High';$('tGfx').classList.toggle('on',save.gfx!=='fast');
