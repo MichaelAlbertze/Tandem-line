@@ -994,7 +994,7 @@ const AUD={ctx:null,ready:false,
     if(mode==='real'){try{const m=await (await fetch('snd/real/manifest.json')).json();
       // only your real engine: every rev point comes from your recordings, stretched to cover the ends
       L={on:m.on.map(r=>({rpm:r,url:'snd/real/on_'+r+'.wav'})),off:m.off.map(r=>({rpm:r,url:'snd/real/off_'+r+'.wav'})),lim:m.limiter?'snd/real/'+m.limiter:null}}catch(e){}}
-    else if(mode==='scream'||mode==='two'||mode==='three'){try{const m=await (await fetch('snd/'+mode+'/manifest.json')).json();const d='snd/'+mode+'/';
+    else if(mode==='scream'||mode==='two'||mode==='three'||mode==='four'){try{const m=await (await fetch('snd/'+mode+'/manifest.json')).json();const d='snd/'+mode+'/';
       L={on:m.on.map(r=>({rpm:r,url:d+'on_'+r+'.wav'})),off:m.off.map(r=>({rpm:r,url:d+'off_'+r+'.wav'})),lim:m.limiter?d+m.limiter:null}}catch(e){}}
     else if(mode==='orig')L={on:built.map(r=>({rpm:r,url:'snd/orig/on_'+r+'.wav'})),off:built.map(r=>({rpm:r,url:'snd/orig/off_'+r+'.wav'}))};
     const loadWav=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>ctx.decodeAudioData(b,res,rej)));
@@ -1185,7 +1185,7 @@ function syncMenu(){
   $('tSnd').textContent=save.sound?'On':'Off';$('tSnd').classList.toggle('on',save.sound);
   document.body.classList.toggle('manual',save.manual);
   $('tTruck').textContent=(CARS[save.truck]||CARS.yours).label;$('tTruck').classList.toggle('on',save.truck!=='built');
-  $('tEng').textContent={real:'Mix (both clips)',scream:'Sr20 scream',two:'Second clip',three:'Third clip',built:'Built',orig:'First built'}[save.engine]||'Mix (both clips)';$('tEng').classList.toggle('on',save.engine!=='built'&&save.engine!=='orig');
+  $('tEng').textContent={real:'Mix (both clips)',scream:'Sr20 scream',two:'Second clip',three:'Third clip',four:'GT-R dyno clip',built:'Built',orig:'First built'}[save.engine]||'Mix (both clips)';$('tEng').classList.toggle('on',save.engine!=='built'&&save.engine!=='orig');
   $('tTrack').textContent=save.track==='compound'?'Compound':(TRACKS[save.track]||{label:'Compound'}).label;
   $('tMode').textContent=save.mode==='touge'?'Touge (grip)':'Drift';$('tFuel').textContent=(FUEL[save.fuel]||FUEL.pump).name+(save.fuel==='e85'&&!ECU().e85?' (needs ECU)':'');$('tFuel').classList.toggle('on',fuelName()==='e85');
   $('tGfx').textContent=save.gfx==='fast'?'Fast':'High';$('tGfx').classList.toggle('on',save.gfx!=='fast');
@@ -1234,7 +1234,7 @@ $('tAssist').onclick=()=>{save.assist=!save.assist;store();syncMenu()};
 $('tBox').onclick=()=>{save.manual=!save.manual;store();syncMenu()};
 $('tGfx').onclick=()=>{save.gfx=save.gfx==='fast'?'high':'fast';store();syncMenu();applyGfx()};
 $('tTrack').onclick=async()=>{const order=['compound','koppie','town','vrDown','vrUp'];const nx=order[(order.indexOf(save.track)+1)%order.length];const ok=await useTrack(nx);if(ok){save.track=nx;store();syncMenu();running=false;newRun();$('go').textContent='Drive'}};
-const ENGS=['real','scream','two','three','built','orig'];$('tEng').onclick=()=>{save.engine=ENGS[(ENGS.indexOf(save.engine)+1)%ENGS.length];store();syncMenu();if(AUD.ctx)AUD.loadEngine(save.engine)};
+const ENGS=['real','scream','two','three','four','built','orig'];$('tEng').onclick=()=>{save.engine=ENGS[(ENGS.indexOf(save.engine)+1)%ENGS.length];store();syncMenu();if(AUD.ctx)AUD.loadEngine(save.engine)};
 $('tTruck').onclick=()=>{const o=['yours','s15','r34','gm15','built'];save.truck=o[(o.indexOf(save.truck)+1)%o.length];store();syncMenu();buildPlayer();ensureTruckModel()};
 $('tEnTilt').onclick=()=>{AUD.init();enableTilt();setTimeout(()=>{if(TILT.on)popMsg('Tilt is on. Hold the phone level and tap the centre button to re-centre.','good')},1200)};
 $('tClt').onclick=()=>{save.clutch=!save.clutch;store();syncMenu()};
